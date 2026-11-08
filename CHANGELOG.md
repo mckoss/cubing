@@ -5,6 +5,10 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.1.1 (2026-11-08)
+
+- Page views are counted with the shared mckoss.com Umami analytics loader.
+
 ## 3.1.0 (2026-10-14)
 
 - Programs saved in the playground before 3.0 run again. The basic example,
