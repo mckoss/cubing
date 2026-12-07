@@ -167,6 +167,7 @@ describe('the race log', () => {
 			'cfop4look',
 			'cfopFull',
 			'roux',
+			'zz',
 			'Basic Modern Solution (TypeScript)',
 			'Singmaster (TypeScript)'
 		]);

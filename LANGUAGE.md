@@ -608,9 +608,12 @@ physical piece at a place, so that a method can find again the side of
 the cube it was holding in front (`let front = cubie(f)`, and later
 `using y* { case f is front -> () }`).
 
+ZZ (`eocross.rbk`, `zzf2l.rbk`, `coll.rbk`, `zz.rbk`) needed nothing
+built, but is the method the language fits least well so far.
+
 The rest are proposals: each changes the design, so none is built. Those
 from CFOP (1 to 8) are in order of how much they would shorten or clarify
-its files; those from Roux (9 to 13) follow.
+its files; those from Roux (9 to 13) and from ZZ (14 to 18) follow.
 
 1. **A case named by its sequence.** PLL is 21 cases that all read
    `case cube == tPerm' -> do tPerm`: "if this sequence solves it, do it".
@@ -684,7 +687,7 @@ its files; those from Roux (9 to 13) follow.
    would name "this pair is stuck in another slot"; `oll.rbk` avoids
    repeating its seven corner cases only by making them an algo that both
    `orient` and `orient2` call. Allowing `return uf is p and …` in a
-   `fun …: Bool` is enough.
+   `fun …: Bool` is enough. ZZ can't be written plainly without it: see 14.
 
 6. **`has`, as specified.** `cube has (urf ulb ubr)` (these three corners
    cycle, whatever else is true) is in rubikon.md but not built, pending
@@ -781,6 +784,78 @@ its files; those from Roux (9 to 13) follow.
     inside a block only. Either the count should merge across blocks (the
     cube doesn't know about them), or the trace should show a `D' D` left
     at a boundary, so a writer can see what a boundary cost.
+
+14. **Conditions as values, now needed.** (See 5.) ZZ's first step turns
+    on one question, asked of every edge: is it bad? (Would it need a
+    quarter turn of the front or back to go home?) Rubikon can't give the
+    question a name, and written out it is six patterns for each edge, in
+    every case and twelve times over in the goal. `eocross.rbk` gets round
+    it with a `fun` that returns a turn to compare:
+
+    ```
+    fun needs(e: EdgeLocation): Moves {     # F if the edge is bad, else ()
+      if e is /l_/ or e is /r_/ { return F }
+      if (e is /f_/ or e is /b_/) and (e is /_u/ or e is /_d/) { return F }
+      return ()
+    }
+    case needs(uf) == F and needs(fr) == F and needs(df) == F and needs(fl) == F -> do F
+    ```
+
+    It runs, and nobody would guess it. What it means to say:
+
+    ```
+    fun bad(e: EdgeLocation): Bool {
+      return e is /l_/ or e is /r_/ or (e is /f_/ or e is /b_/) and (e is /_u/ or e is /_d/)
+    }
+    case bad(uf) and bad(fr) and bad(df) and bad(fl) -> do F
+    ```
+
+    With a cell for either of two colors (10) the test itself is
+    `e is /l|r _/ or e is /f|b u|d/`.
+
+15. **All of them, and how many.** The goal of ZZ's first step is "no
+    edge is bad": twelve tests, one for each place. `all` and `in` are
+    reserved for this, and with a name for the edge places it is one
+    line: `goal all e in edges: not bad(e)`.
+
+    ZZ also wants a count. The first thing a ZZ solver does is count the
+    bad edges: with 4, 8, or 12, turn the front with four of them on it;
+    with 2, 6, or 10, first turn it once with one or three, which leaves
+    fours. Rubikon has no numbers in expressions, so the rules can't ask;
+    they take fours until two bad edges are left, and pay a turn or two
+    a solve for it. `count e in edges: bad(e)` and a number to compare it
+    with (`== 6`; `<` and `>` are taken by conjugates) would do.
+
+16. **A table in a mirror.** ZZ solves a pair on the right with R and U
+    and one on the left with L and U. The sequences mirror in a word
+    (`reflect(pair7, M)`); the conditions don't, so `zzf2l.rbk` lists its
+    20 cases twice, the second time with every place and pattern mirrored
+    by hand: `rfu is /dfr/ and ub is /fr/` becomes
+    `luf is /dlf/ and ub is /fl/`. A search could look in the mirror as
+    it turns the top: `using U* y2* mirror M { … }`, where a candidate
+    "in the mirror" reads each place and pattern, and plays each move,
+    reflected. The left-handed halves of F2L, OLL, and PLL (Sune and
+    Antisune; the two U perms) are the same thing.
+
+17. **Wide searches are slow.** "Bring four bad edges to the front" is a
+    search, and `using U* D* R* L*` says it: 256 candidates. It ran at 34
+    ms a cube for that one step, where the whole of `zz.rbk` now takes 7;
+    and four generators aren't enough for every pattern of bad edges,
+    though six were (4,096 candidates, 275 ms a cube). So `eocross.rbk`
+    has a table instead: 32 lines, found by a search outside the language,
+    each bringing one more bad edge to the front. Open question 5 (a
+    search over alternatives with a depth limit, `(U|D|R|L){0,3}`) is the
+    search this wants; it would also have to be fast (breadth first, never
+    testing the same cube twice), or files will keep carrying tables that
+    a search wrote.
+
+    ZZ adds three such tables written as `if … { return … }` in a `fun`
+    (11): `gather()`, `frontEdge()`, and `rightEdge()`.
+
+18. **A name that is a move.** `fun bad(x: EdgeLocation)` fails with
+    `Expected [A-Za-z0-9_] but ":" found`, because `x` is a whole cube
+    turn. The rule is in the spec (a name can't be `x`, `y`, or `z`, or
+    made only of face letters); the message should say so.
 
 ## Problems with the current design
 

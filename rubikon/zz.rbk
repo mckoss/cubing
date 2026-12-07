@@ -1,0 +1,37 @@
+# zz.rbk — the ZZ method (Zbigniew Zborowski, 2006): the third most used
+# speedcubing method, after CFOP and Roux.
+#
+# The steps:
+#   1. EO.  Orient every edge: make each one able to go home without a
+#      quarter turn of the front or back.                  (eocross.rbk)
+#   2. Cross.  The four bottom edges.                      (eocross.rbk)
+#   3. F2L.  The four corner and edge pairs, turning only the top, the
+#      right and the left: 20 cases.                         (zzf2l.rbk)
+#   4. COLL.  The four top corners, in one of 42 cases, keeping the top
+#      edges facing up.                                       (coll.rbk)
+#   5. The top edges: one of four cases.                       (pll.rbk)
+#
+# Orienting the edges first is what the method is for.  After it the front
+# and back never turn, so a person never turns the cube round to reach a
+# pair; and when the first two layers are done the top edges already face
+# up, so the last layer needs no step for them.
+#
+# How this differs from a ZZ solver's solve.  A person plans steps 1 and 2
+# together while inspecting the cube, and often leaves two of the bottom
+# edges for step 3, which they build as blocks.  This file orients the
+# edges by rule and then solves the cross (about 15 turns for the two),
+# and solves step 3 pair by pair.  Many ZZ solvers also learn the whole
+# last layer as one step (ZBLL, 493 cases).
+
+import eocross
+import zzf2l
+import coll
+import pll
+
+algo main "ZZ" goal solved(cube) {
+  do eocross.orient
+  do eocross.cross
+  do zzf2l.pairs
+  do coll.corners
+  do pll.permute
+}

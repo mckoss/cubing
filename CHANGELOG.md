@@ -5,6 +5,22 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.4.0 (2026-12-07)
+
+- ZZ, the third most used speedcubing method, written in Rubikon to race:
+  orient every edge, solve the cross, pair up the first two layers with
+  turns of the top, right, and left only, then the top corners (COLL, 42
+  cases) and the top edges. Cube Racing comes with its result: 63.5 turns
+  on average, against 65.3 for Roux and 66.8 for cfopFull. As with Roux,
+  that compares these programs, not the methods in cubers' hands
+  (METHODS.md says why).
+- Its steps are modules, each starting with a summary: `eocross`, `zzf2l`,
+  and `coll`. The playground adds them and `zz` to a library saved
+  earlier.
+- LANGUAGE.md: what ZZ asked of the language (proposals 14 to 18, not
+  built): a `fun` that returns a condition, counting, a table of cases in
+  a mirror, and faster wide searches.
+
 ## 3.3.0 (2026-12-07)
 
 - Roux, the second most used speedcubing method, written in Rubikon to
