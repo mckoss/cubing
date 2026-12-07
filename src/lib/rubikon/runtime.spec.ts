@@ -488,6 +488,50 @@ describe('whole cube turns', () => {
 	});
 });
 
+describe('cubie(x): a physical piece', () => {
+	it('is found again after the cube is turned', () => {
+		// Wherever y* left the cube, turn it back to how it was held.
+		for (const turned of ['', 'y', "y'", 'y2']) {
+			const result = runBody(
+				`let front = cubie(f)\n do ${turned === '' ? '()' : turned}\n using y* { case f is front -> () }\n do R`
+			);
+			expect(formatMoves(physicalMoves(result.events)), turned).toBe('R');
+		}
+	});
+
+	it('is told from the piece that looks the same from the new side', () => {
+		// On a solved cube every side looks alike: f is /f/ holds however the
+		// cube is held, but the front center itself has gone to the left.
+		const result = runBody(
+			'let front = cubie(f)\n do y\n if f is /f/ { do U }\n if f is front { do D }\n if l is front { do D2 }'
+		);
+		expect(made(result)).toBe('y U D2');
+	});
+
+	it('follows its piece through face turns, with its orientation', () => {
+		const result = runBody(
+			'let piece = cubie(uf)\n do F\n if rf is piece { do U }\n if fr is piece { do D }\n' +
+				' if location(piece) == rf { do U2 }\n if cubie(rf) == piece { do D2 }'
+		);
+		expect(made(result)).toBe('F U U2 D2');
+	});
+
+	it('has a type, prints by where it started, and needs a place', () => {
+		expect(
+			brief(runBody('do y\n let c: Cubie = cubie(df)\n trace("{c} {location(c)}")').events)
+		).toContain('trace cubie(dr) df');
+		expect(runError(() => runBody('let c: Moves = cubie(df)')).message).toContain(
+			'c should be Moves, not a cubie'
+		);
+		expect(runError(() => runBody('let c = cubie(R)')).message).toContain(
+			'cubie() takes one place: cubie(df)'
+		);
+		expect(runError(() => runBody('let w = location(/df/)')).message).toContain(
+			'Not yet: location() of a pattern'
+		);
+	});
+});
+
 describe('trace', () => {
 	it('runs in a fun, once per call', () => {
 		const defs = 'fun g(): Moves { trace("in g") return R }';

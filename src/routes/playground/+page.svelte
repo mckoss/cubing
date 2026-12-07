@@ -45,6 +45,9 @@
 	import pllSource from '../../../rubikon/pll.rbk?raw';
 	import cfop4lookSource from '../../../rubikon/cfop4look.rbk?raw';
 	import cfopFullSource from '../../../rubikon/cfopFull.rbk?raw';
+	import cmllSource from '../../../rubikon/cmll.rbk?raw';
+	import lseSource from '../../../rubikon/lse.rbk?raw';
+	import rouxSource from '../../../rubikon/roux.rbk?raw';
 
 	const player = new Player();
 
@@ -56,7 +59,10 @@
 		{ name: 'oll', source: ollSource },
 		{ name: 'pll', source: pllSource },
 		{ name: 'cfop4look', source: cfop4lookSource },
-		{ name: 'cfopFull', source: cfopFullSource }
+		{ name: 'cfopFull', source: cfopFullSource },
+		{ name: 'cmll', source: cmllSource },
+		{ name: 'lse', source: lseSource },
+		{ name: 'roux', source: rouxSource }
 	]);
 	// Bumped whenever the library changes, to update the page.
 	let libraryVersion = $state(0);

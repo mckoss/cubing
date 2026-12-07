@@ -93,6 +93,8 @@ function centersKey(p: Permutation): string {
 	return FACE_LETTERS.map((face) => p.apply(face)).join('');
 }
 
+const IDENTITY = Permutation.identity();
+
 // A cube state as it reads relative to its centers.  Slice turns move the
 // centers, so the same cube can be written two ways: with the centers moved,
 // or with every other piece moved the other way.  This is the second, with
@@ -118,7 +120,13 @@ export function isSolved(state: Permutation): boolean {
 class CubeView {
 	private readonly from: Permutation;
 
-	constructor(readonly state: Permutation) {
+	// held: the whole cube turns made so far, one after another.  Each one
+	// renames every piece (a state is always read as the cube is now held),
+	// so a physical piece is told by its name before any of them.
+	constructor(
+		readonly state: Permutation,
+		private readonly held: Permutation = IDENTITY
+	) {
 		this.from = state.inverse();
 	}
 
@@ -130,6 +138,17 @@ class CubeView {
 	// The color named by a face letter: that of the center now on the face.
 	colorOf(face: FaceLetter): string {
 		return this.from.apply(face);
+	}
+
+	// The sticker now at loc, by its name as the cube was first held: the
+	// physical piece there, and which way round it is.
+	stickerAt(loc: Location): Location {
+		return this.held.inverse().apply(this.from.apply(loc));
+	}
+
+	// Where that sticker is now.
+	whereIs(sticker: Location): Location {
+		return this.state.apply(this.held.apply(sticker));
 	}
 
 	cellMatches(cell: Cell, loc: Location): boolean {
@@ -210,22 +229,34 @@ function layerPlaces(name: string, loc: Loc): Location[] {
 
 // Evaluate a condition on a cube state.  env resolves names (patterns
 // bound to parameters, moves bound by `let`); the name `cube` is the state.
-export function evaluateCondition(cond: Cond, state: Permutation, env: Env = EMPTY_ENV): boolean {
-	return new Evaluator(state, env).cond(cond);
+// held: the whole cube turns made so far (cubie(x) follows a piece through
+// them).
+export function evaluateCondition(
+	cond: Cond,
+	state: Permutation,
+	env: Env = EMPTY_ENV,
+	held: Permutation = IDENTITY
+): boolean {
+	return new Evaluator(state, env, held).cond(cond);
 }
 
 // Evaluate an expression to a value of any kind: moves, a permutation, a
 // place, places, a pattern, or a Bool.  The name `cube` is the state.
-export function evaluateValue(expr: Expr, state: Permutation, env: Env = EMPTY_ENV): Value {
-	return new Evaluator(state, env).value(expr);
+export function evaluateValue(
+	expr: Expr,
+	state: Permutation,
+	env: Env = EMPTY_ENV,
+	held: Permutation = IDENTITY
+): Value {
+	return new Evaluator(state, env, held).value(expr);
 }
 
 class Evaluator {
 	private readonly cube: CubeView;
 	private readonly env: Env;
 
-	constructor(state: Permutation, env: Env) {
-		this.cube = new CubeView(state);
+	constructor(state: Permutation, env: Env, held: Permutation) {
+		this.cube = new CubeView(state, held);
 		this.env = bind(env, 'cube', { kind: 'permutation', perm: state });
 	}
 
@@ -261,6 +292,10 @@ class Evaluator {
 	private is(cond: Is): boolean {
 		const place = this.location(cond.place);
 		const pattern = this.value(cond.pattern);
+		if (pattern.kind === 'cubie') {
+			// That physical piece is here, this way round.
+			return this.cube.stickerAt(place) === pattern.sticker;
+		}
 		if (pattern.kind !== 'pattern') {
 			throw new RubikonConditionError(
 				`Not yet: \`is\` needs a pattern, not ${describeKind(pattern.kind)}`,
@@ -310,6 +345,27 @@ class Evaluator {
 		const perm = asPermutation(value);
 		if (perm !== undefined) return isSolved(perm);
 		return this.placesOf(value, call).every((place) => this.cube.isHome(place, false));
+	}
+
+	// cubie(x)'s argument: one place.
+	private placeArg(call: Call): Location {
+		const value = call.args.length === 1 ? this.value(this.onlyArg(call)) : undefined;
+		if (value?.kind !== 'location') {
+			throw new RubikonConditionError(`${call.name}() takes one place: ${call.name}(df)`, call.loc);
+		}
+		return value.name;
+	}
+
+	// location(c): where a cubie is now, spelled so that `x is c` holds.
+	private whereIs(call: Call): Value {
+		const value = call.args.length === 1 ? this.value(this.onlyArg(call)) : undefined;
+		if (value?.kind !== 'cubie') {
+			throw new RubikonConditionError(
+				'Not yet: location() of a pattern (it takes a cubie from cubie(x) so far)',
+				call.loc
+			);
+		}
+		return { kind: 'location', name: this.cube.whereIs(value.sticker) };
 	}
 
 	private onlyArg(call: Call): Expr {
@@ -413,6 +469,10 @@ class Evaluator {
 				}
 				case 'layer':
 					return this.layer(call);
+				case 'cubie':
+					return { kind: 'cubie', sticker: this.cube.stickerAt(this.placeArg(call)) };
+				case 'location':
+					return this.whereIs(call);
 				case 'inverse': {
 					const arg = this.onlyArg(call);
 					return this.inverse(this.value(arg), arg);
@@ -498,7 +558,8 @@ class Evaluator {
 	}
 
 	// `==`: same place and facing, same pattern (a cubie with its
-	// orientation; with /r, the same up to rotation), same Bool, or same
+	// orientation; with /r, the same up to rotation), same physical cubie
+	// the same way round, same Bool, or same
 	// permutation (moves compare as the permutation they make, read relative
 	// to the centers).  Values of different kinds are an error.
 	private equals(a: Value, b: Value, loc: Loc): boolean {
@@ -507,6 +568,9 @@ class Evaluator {
 		}
 		if (a.kind === 'bool' && b.kind === 'bool') {
 			return a.value === b.value;
+		}
+		if (a.kind === 'cubie' && b.kind === 'cubie') {
+			return a.sticker === b.sticker;
 		}
 		const pa = asPermutation(a);
 		const pb = asPermutation(b);

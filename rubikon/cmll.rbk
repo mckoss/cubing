@@ -1,0 +1,160 @@
+# cmll.rbk — the four top corners, all at once, the way Roux solves them
+# (CMLL: the corners of the last layer, with the middle slice free).
+#
+# A module: its algo is a step for a method to call, e.g.
+#   import cmll           # then do cmll.corners, or cmll.sLeftBar
+#
+# In brief: with the first two layers' corners done, the four top corners
+# can be arranged 42 ways that need work (leaving aside turns of the top).
+# Cubers sort them into eight groups by which way the corners are twisted
+# (O, H, Pi, U, T, S, As, L) and tell the cases in a group apart by the
+# colors on the corners' sides.  Each case has one sequence, which turns
+# and places all four corners; where it leaves the edges doesn't matter.
+#
+# The sequences here are ones that leave the whole first two layers alone
+# (many published CMLLs scramble the middle slice, which Roux allows), so
+# that a case can be done from whichever side shows it.  A Roux solver
+# keeps the two blocks left and right, turns the top instead, and knows
+# each case from every side.  Sources and checks: METHODS.md.
+from cfop import sexy, sledgehammer
+
+# O: all four corners face up; only their places are wrong.
+let oAdjacentSwap    = R' F R' B2 R<F'> B2 R2            # Adjacent Swap
+let oDiagonalSwap    = F<R' F R2 U' R' U' R<U> F' sexy>  # Diagonal Swap
+
+# H: no corner faces up; the top color shows on two opposite sides, twice
+# each.
+let hColumns         = R<U2> U' sexy R<U'>               # Columns
+let hRows            = F<(sexy)3>                        # Rows
+let hColumn          = Fw R2 S' (U' R2)2 U R2 F'         # Column
+let hRow             = Rw<U'> F U2 Rw2 F Rw U' Rw        # Row
+
+# Pi: no corner faces up; the top color shows twice on one side, and once
+# on each side next to it.
+let piRightBar       = R U2 R2 (U' R2)2 U2 R             # Right Bar
+let piBackSlash      = sledgehammer' U2 R<U'> U R<U2>    # Back Slash
+let piXCheckerboard  = F R2 U' (R2 U)2 S R2 Fw'          # X Checkerboard
+let piForwardSlash   = R<U2> U' R<U> U2 sledgehammer     # Forward Slash
+let piColumns        = Rw' F<R> Rw U' R' U' R<U'>        # Columns
+let piLeftBar        = R'<U' R<U'> U F'<U>>              # Left Bar
+
+# U: two corners side by side face up; the other two show the top color on
+# the same side.
+let uForwardSlash    = R2 D R' U2 R<D'> U2 R'            # Forward Slash
+let uBackSlash       = R2 D' R U2 R'<D> U2 R             # Back Slash
+let uFrontRow        = R' U' R<U'> U2 R2 U R' U R<U2>    # Front Row
+let uRows            = F<R2 D R'<U> D' R2 U'>            # Rows
+let uXCheckerboard   = F<U2 R'<D'> U2 R'<D>>             # X Checkerboard
+let uBackRow         = F<sexy>                           # Back Row
+
+# T: two corners side by side face up; the other two show the top color on
+# opposite sides.
+let tLeftBar         = Rw U R' U' Rw' F<R>               # Left Bar
+let tRightBar        = Lw' U' L U Lw F'<L'>              # Right Bar
+let tRows            = F R' F R2 U' R' U' R<U> F2        # Rows
+let tFrontRow        = R' U R<U2> L' U R U' L            # Front Row
+let tBackRow         = F<R'<D'> U2 R'<D> U2>             # Back Row
+let tColumns         = (R' U R2)<D Rw'<U2> D'>           # Columns
+
+# S (Sune): one corner faces up; the other three each need the same twist.
+let sLeftBar         = R<U> U R<U2>                      # Left Bar
+let sXCheckerboard   = L' (U2 L)2 F'<L'>                 # X Checkerboard
+let sForwardSlash    = sledgehammer' U2 R<U2>            # Forward Slash
+let sColumns         = F R' U2 R<F'> F<U2> R             # Columns
+let sRightBar        = R<U> U L' U R U' L U2 R'          # Right Bar
+let sBackSlash       = R U' L' U R' U' L                 # Back Slash
+
+# As (Antisune): the mirror image of S.
+let asRightBar       = R'<U'> U' R'<U2>                  # Right Bar
+let asColumns        = R' F U2 F'<R> R'<U2> F'           # Columns
+let asBackSlash      = F'<L> (L' U2)2 L                  # Back Slash
+let asXCheckerboard  = R<U2> U2 sledgehammer             # X Checkerboard
+let asForwardSlash   = L' U R U' L U R'                  # Forward Slash
+let asLeftBar        = R'<U'> U' L U' R' U L' U2 R       # Left Bar
+
+# L: two corners face up, across the diagonal.
+let lMirror          = F' Rw<U> U' Rw'<F>                # Mirror
+let lInverse         = F<R'> Rw U R U' Rw'               # Inverse
+let lPure            = R<U2> U' (sexy)2 R<U'>            # Pure
+let lFrontCommutator = R U2 R D R'<U2> D' R2             # Front Commutator
+let lDiag            = (R U2)<R2 F<R> R>                 # Diag
+let lBackCommutator  = R' U2 R' D' R<U2> D R2            # Back Commutator
+
+# Turn the top (U*) and look from each side (y*), as little as it takes,
+# until the corners are exactly as one of the sequences leaves them when
+# run backward; do it.  Each case reads: the piece at this place is that
+# corner, that way round (urf is /ubr/: the corner from the back right is
+# at the front right, its top color up; /rub/ would be the same corner
+# twisted).
+algo corners "CMLL: the top corners" goal solved(urf ufl ulb ubr) {
+  # The front center itself, to find this side of the cube again.
+  let front = cubie(f)
+
+  using U* y* {
+    # Right already, but for a turn of the top.
+    case solved(urf ufl ulb ubr) -> ()
+
+    # O
+    case urf is /ulb/ and ulb is /ubr/ and ubr is /urf/ and solved(ufl)  -> do oAdjacentSwap
+    case urf is /ulb/ and ulb is /urf/ and solved(ufl ubr)               -> do oDiagonalSwap
+
+    # H
+    case urf is /rfu/ and ufl is /luf/ and ulb is /lbu/ and ubr is /rub/ -> do hColumns
+    case urf is /flu/ and ufl is /fur/ and ulb is /bru/ and ubr is /bul/ -> do hRows
+    case urf is /bul/ and ufl is /bru/ and ulb is /luf/ and ubr is /rfu/ -> do hColumn
+    case urf is /rfu/ and ufl is /rub/ and ulb is /flu/ and ubr is /bul/ -> do hRow
+
+    # Pi
+    case urf is /lbu/ and ufl is /bru/ and ulb is /fur/ and ubr is /luf/ -> do piRightBar
+    case urf is /fur/ and ufl is /lbu/ and ulb is /bru/ and ubr is /luf/ -> do piBackSlash
+    case urf is /rub/ and ufl is /lbu/ and ulb is /rfu/ and ubr is /luf/ -> do piXCheckerboard
+    case urf is /rfu/ and ufl is /bru/ and ulb is /luf/ and ubr is /bul/ -> do piForwardSlash
+    case urf is /rub/ and ufl is /luf/ and ulb is /lbu/ and ubr is /rfu/ -> do piColumns
+    case urf is /luf/ and ufl is /fur/ and ulb is /bru/ and ubr is /lbu/ -> do piLeftBar
+
+    # U
+    case urf is /flu/ and ufl is /rub/ and ubr is /urf/ and solved(ulb)  -> do uForwardSlash
+    case urf is /ubr/ and ulb is /rfu/ and ubr is /bul/ and solved(ufl)  -> do uBackSlash
+    case ulb is /lbu/ and ubr is /rub/ and solved(urf ufl)               -> do uFrontRow
+    case urf is /ufl/ and ufl is /bru/ and ulb is /bul/ and ubr is /urf/ -> do uRows
+    case urf is /ulb/ and ufl is /rfu/ and ulb is /luf/ and solved(ubr)  -> do uXCheckerboard
+    case urf is /ufl/ and ufl is /rfu/ and ulb is /rub/ and ubr is /ulb/ -> do uBackRow
+
+    # T
+    case ufl is /rub/ and ulb is /flu/ and ubr is /ulb/ and solved(urf)  -> do tLeftBar
+    case urf is /lbu/ and ulb is /ubr/ and ubr is /fur/ and solved(ufl)  -> do tRightBar
+    case urf is /ubr/ and ufl is /urf/ and ulb is /luf/ and ubr is /lbu/ -> do tRows
+    case urf is /ulb/ and ufl is /ubr/ and ulb is /luf/ and ubr is /rfu/ -> do tFrontRow
+    case urf is /luf/ and ufl is /lbu/ and ulb is /urf/ and solved(ubr)  -> do tBackRow
+    case urf is /ufl/ and ufl is /urf/ and ulb is /rub/ and ubr is /lbu/ -> do tColumns
+
+    # S
+    case urf is /lbu/ and ufl is /ubr/ and ulb is /rfu/ and ubr is /flu/ -> do sLeftBar
+    case urf is /bru/ and ufl is /urf/ and ulb is /lbu/ and ubr is /flu/ -> do sXCheckerboard
+    case urf is /lbu/ and ufl is /urf/ and ulb is /flu/ and ubr is /bru/ -> do sForwardSlash
+    case ufl is /lbu/ and ulb is /bru/ and ubr is /flu/ and solved(urf)  -> do sColumns
+    case urf is /flu/ and ufl is /rfu/ and ulb is /bru/ and ubr is /ulb/ -> do sRightBar
+    case urf is /lbu/ and ufl is /urf/ and ulb is /bru/ and ubr is /flu/ -> do sBackSlash
+
+    # As
+    case urf is /bul/ and ufl is /rub/ and ulb is /urf/ and ubr is /luf/ -> do asRightBar
+    case ufl is /rub/ and ulb is /luf/ and ubr is /bul/ and solved(urf)  -> do asColumns
+    case urf is /ufl/ and ufl is /rub/ and ulb is /bul/ and ubr is /fur/ -> do asBackSlash
+    case urf is /ufl/ and ufl is /bul/ and ulb is /fur/ and ubr is /rub/ -> do asXCheckerboard
+    case urf is /ufl/ and ufl is /rub/ and ulb is /fur/ and ubr is /bul/ -> do asForwardSlash
+    case urf is /ufl/ and ufl is /fur/ and ulb is /rub/ and ubr is /bul/ -> do asLeftBar
+
+    # L
+    case urf is /bru/ and ulb is /fur/ and ubr is /ulb/ and solved(ufl)  -> do lMirror
+    case ufl is /bul/ and ulb is /ubr/ and ubr is /flu/ and solved(urf)  -> do lInverse
+    case urf is /ulb/ and ufl is /bru/ and ulb is /urf/ and ubr is /luf/ -> do lPure
+    case urf is /ubr/ and ufl is /fur/ and ubr is /flu/ and solved(ulb)  -> do lFrontCommutator
+    case urf is /ubr/ and ufl is /bul/ and ulb is /ufl/ and ubr is /rfu/ -> do lDiag
+    case urf is /bul/ and ulb is /bru/ and ubr is /urf/ and solved(ufl)  -> do lBackCommutator
+  }
+
+  # Hold the cube as it was held.
+  using y* {
+    case f is front -> ()
+  }
+}

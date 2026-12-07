@@ -36,6 +36,10 @@ export type Value =
 	| { kind: 'places'; names: readonly Location[] }
 	| { kind: 'pattern'; cells: readonly Cell[]; anyRotation: boolean }
 	| { kind: 'bool'; value: boolean }
+	// A physical piece, from cubie(x): the sticker of it that x's first
+	// letter read, by its name as the cube was first held.  It follows the
+	// piece through every turn, of a layer or of the whole cube.
+	| { kind: 'cubie'; sticker: Location }
 	// A `fun`.  It evaluates the call's arguments in the caller's env (which
 	// binds `cube`), and runs its body.
 	| { kind: 'fun'; name: string; apply: (call: Call, env: Env) => Value }
@@ -77,6 +81,7 @@ const DESCRIPTIONS: Readonly<Record<Kind, string>> = {
 	places: 'a list of places',
 	pattern: 'a pattern',
 	bool: 'a Bool',
+	cubie: 'a cubie',
 	fun: 'a function',
 	algo: 'an algo'
 };

@@ -230,8 +230,17 @@ summary of each method as written here.
   sets), and the methods `cfopFull.rbk` and `cfop4look.rbk`.
   `methods.spec.ts` checks every sequence against its case and every algo
   against every case.
-- Next: Roux and ZZ, then Petrus if rules without planning ahead can do
-  its blocks.
+- Done (3.3): Roux, as `cmll.rbk` (the 42 corner cases), `lse.rbk` (the
+  last six edges: orient, sides, middle), and the method `roux.rbk`,
+  whose blocks are built with `f2l.rbk`'s edge table and pairs.
+  `methods.spec.ts` checks all 648 corner arrangements and all 11,520
+  arrangements of the last six edges. For it, `cubie(x)` is built: the
+  physical piece at a place, with `x is c`, `c == d`, and `location(c)`.
+  Not yet: `location()` of a pattern, and a cubie printing as the pattern
+  that names it now (`trace` prints it by its place as the cube was first
+  held).
+- Next: ZZ, then Petrus if rules without planning ahead can do its
+  blocks.
 - What the methods wanted from the language is in LANGUAGE.md (Proposals
   from the speedcubing methods): proposals only, not built.
 
@@ -263,9 +272,8 @@ should change:
 - _(Resolved in 3.2: the engine has wide turns. `Rw` is one move, the
   face and the slice next to it; the 3D cube turns both layers together,
   and a wide turn counts as one turn.)_
-- **`let` holds more than moves:** the evaluator takes `let` to be `Moves`,
-  but `let piece = cubie(df)` will need other types. The runtime (4)
-  needs values of every type in one environment.
+- _(Resolved: `let` holds values of every type in one environment, a
+  cubie among them since 3.3: `let piece = cubie(df)`.)_
 - **Qualified and bare names from the same module** (`import cfop` and
   `from cfop import sune`) have no rule yet for being used together.
 - **Imported names have no `loc`:** an error about one name in

@@ -25,7 +25,7 @@ test('starts with the examples, and runs one', async ({ page }) => {
 	const errors = await open(page);
 	await expect(page).toHaveTitle('Rubikon Playground');
 	await expect(programName(page)).toHaveValue('basic');
-	await expect(page.getByTestId('position')).toHaveText('1 of 7');
+	await expect(page.getByTestId('position')).toHaveText('1 of 10');
 	await page.getByTestId('run').click();
 	await expect(page.getByTestId('lets')).toContainText(/main ›\s*insertRight/);
 	await expect(page.getByTestId('run-what')).toHaveValue('main');
@@ -79,6 +79,28 @@ test('solves a scramble with CFOP, a method made of modules', async ({ page }) =
 		'F2L: the four corner and edge pairs',
 		'OLL: orient the last layer',
 		'PLL: permute the last layer'
+	]) {
+		await expect(history(page).locator(`[data-block="${stage}"]`).first()).toBeVisible();
+	}
+	await expect(page.getByTestId('solved')).toBeVisible({ timeout: 20_000 });
+	expect(errors).toEqual([]);
+});
+
+test('solves a scramble with Roux, turning only M and U at the end', async ({ page }) => {
+	const errors = await open(page, { instant: true });
+	await page.getByTestId('open-roux').click();
+	await expect(programName(page)).toHaveValue('roux');
+	await page.getByTestId('scramble').click();
+	await expect(history(page)).toContainText('Scramble');
+	await page.getByTestId('run').click();
+	await expect(page.getByTestId('status')).toHaveText('Ran main.');
+	for (const stage of [
+		'Roux',
+		'The two blocks',
+		'CMLL: the top corners',
+		'LSE: orient the six edges',
+		'LSE: the top left and top right edges',
+		'LSE: the last four edges'
 	]) {
 		await expect(history(page).locator(`[data-block="${stage}"]`).first()).toBeVisible();
 	}
@@ -268,9 +290,10 @@ test('saves, pages through, renames, and deletes programs', async ({ page }) => 
 	await expect(page.getByTestId('dirty')).toBeVisible();
 	await page.getByTestId('save').click();
 	await expect(page.getByTestId('dirty')).toBeHidden();
-	await expect(page.getByTestId('position')).toHaveText('6 of 8');
+	await expect(page.getByTestId('position')).toHaveText('8 of 11');
 
-	// Pages go by name: basic, cfop, cfop4look, cfopFull, f2l, mine, oll, pll.
+	// Pages go by name: basic, cfop, cfop4look, cfopFull, cmll, f2l, lse, mine,
+	// oll, pll, roux.
 	await page.getByTestId('next').click();
 	await expect(programName(page)).toHaveValue('oll');
 	await page.getByTestId('prev').click();
@@ -289,7 +312,7 @@ test('saves, pages through, renames, and deletes programs', async ({ page }) => 
 
 	await page.getByTestId('delete-cfop').click();
 	await expect(page.getByTestId('open-cfop')).toBeHidden();
-	await expect(page.getByTestId('position')).toHaveText('7 of 7');
+	await expect(page.getByTestId('position')).toHaveText('10 of 10');
 });
 
 test('asks before leaving unsaved changes', async ({ page }) => {
@@ -335,12 +358,13 @@ test('Cube Racing shows the built-in benchmarks', async ({ page }) => {
 	const racing = page.getByTestId('racing');
 	await expect(racing.getByRole('heading', { name: 'Cube Racing' })).toBeVisible();
 	const builtIn = racing.getByTestId('race-built-in');
-	await expect(builtIn).toHaveCount(5);
+	await expect(builtIn).toHaveCount(6);
 	await expect(builtIn.nth(0)).toContainText('basic');
 	await expect(builtIn.nth(1)).toContainText('cfop4look');
 	await expect(builtIn.nth(2)).toContainText('cfopFull');
-	await expect(builtIn.nth(3)).toContainText('Basic Modern Solution (TypeScript)');
-	await expect(builtIn.nth(4)).toContainText('Singmaster (TypeScript)');
+	await expect(builtIn.nth(3)).toContainText('roux');
+	await expect(builtIn.nth(4)).toContainText('Basic Modern Solution (TypeScript)');
+	await expect(builtIn.nth(5)).toContainText('Singmaster (TypeScript)');
 	await expect(racing.getByTestId('race-histogram')).toContainText('basic');
 	// Pointing at a bar shows its range of moves and its share of the cubes.
 	const columns = racing.getByTestId('race-bar');
@@ -410,7 +434,7 @@ test('races a program, and shows the cubes it could not solve', async ({ page })
 	await expect(mine).toHaveCount(2);
 	await racing.getByTestId('race-clear').click();
 	await expect(mine).toHaveCount(0);
-	await expect(racing.getByTestId('race-built-in')).toHaveCount(5);
+	await expect(racing.getByTestId('race-built-in')).toHaveCount(6);
 	expect(errors).toEqual([]);
 });
 

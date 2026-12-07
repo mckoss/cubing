@@ -1,0 +1,209 @@
+# lse.rbk — the last six edges, the way Roux solves them (LSE): the four
+# top edges and the two bottom edges of the middle slice, with only the
+# middle slice (M) and the top (U) turning.
+#
+# A module: its algos are steps for a method to call, e.g.
+#   import lse            # then do lse.orient, do lse.sides, do lse.middle
+# Hold the cube with the two finished blocks left and right.
+#
+# In brief:
+#   1. Orient.  An edge is good when its top or bottom color faces up or
+#      down, and bad when that color is on a side.  Bad edges come in
+#      twos; a few turns of M and U make all six good.  After that, half
+#      turns of U and any turns of M keep them good.
+#   2. Sides.  Put the top left and top right edges in place.
+#   3. Middle.  The last four edges are all in the middle slice, good, and
+#      can be arranged only 12 ways; each is a few turns from solved.
+#
+# How this differs from a Roux solver's last six edges.  A person turns the
+# top to see the bad edges as one of nine shapes, does a short sequence
+# that leaves the centers and the top layer turned, and puts those right
+# only at the very end.  Here every step ends with the centers and the top
+# corners back in line, because a step's goal (and every earlier goal) is
+# checked when the step ends, and colors are named by the centers.  So
+# each case is listed as it is, without turning the top first, and the
+# sequences are a turn or two longer.  See LANGUAGE.md ("Proposals from
+# the speedcubing methods").
+#
+# The sequences were found by search: for each case, the shortest in M and
+# U that ends with the centers and the top corners in line.  Checks:
+# METHODS.md.
+
+# --- 1. Orient ---
+
+# The cases, most bad edges first, so the first that fits is exact.  Each
+# names its bad edges: those on top with two pictures (the edge shows
+# neither the top color, !u, nor the bottom color, !d, on top), and those
+# below with two tests each.
+algo orient "LSE: orient the six edges"
+    goal (uf is /u_/ or uf is /d_/) and (ub is /u_/ or ub is /d_/)
+     and (ul is /u_/ or ul is /d_/) and (ur is /u_/ or ur is /d_/)
+     and (df is /u_/ or df is /d_/) and (db is /u_/ or db is /d_/) {
+  match {
+    # 6 bad: 4 on top, 2 below.
+    case face U [ _ !u  _ / !u  _ !u /  _ !u  _ ]
+     and face U [ _ !d  _ / !d  _ !d /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M' U M' U2 M'<U'> (U' M')2
+
+    # 4 bad: 4 on top, 0 below.
+    case face U [ _ !u  _ / !u  _ !u /  _ !u  _ ]
+     and face U [ _ !d  _ / !d  _ !d /  _ !d  _ ]  -> do M' (U2 M')2 U M' U'
+
+    # 4 bad: 3 on top, 1 below.
+    case face U [ _ !u  _ / !u  _  _ /  _ !u  _ ]
+     and face U [ _ !d  _ / !d  _  _ /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/               -> do U' M'<U>
+    case face U [ _ !u  _ / !u  _  _ /  _ !u  _ ]
+     and face U [ _ !d  _ / !d  _  _ /  _ !d  _ ]
+     and db is /!u_/ and db is /!d_/               -> do U M<U'>
+    case face U [ _ !u  _ /  _  _ !u /  _ !u  _ ]
+     and face U [ _ !d  _ /  _  _ !d /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/               -> do U M'<U'>
+    case face U [ _ !u  _ /  _  _ !u /  _ !u  _ ]
+     and face U [ _ !d  _ /  _  _ !d /  _ !d  _ ]
+     and db is /!u_/ and db is /!d_/               -> do U' M<U>
+    case face U [ _  _  _ / !u  _ !u /  _ !u  _ ]
+     and face U [ _  _  _ / !d  _ !d /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/               -> do M'<U> U'
+    case face U [ _  _  _ / !u  _ !u /  _ !u  _ ]
+     and face U [ _  _  _ / !d  _ !d /  _ !d  _ ]
+     and db is /!u_/ and db is /!d_/               -> do U2 M<U'> U'
+    case face U [ _ !u  _ / !u  _ !u /  _  _  _ ]
+     and face U [ _ !d  _ / !d  _ !d /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/               -> do U2 M'<U'> U'
+    case face U [ _ !u  _ / !u  _ !u /  _  _  _ ]
+     and face U [ _ !d  _ / !d  _ !d /  _  _  _ ]
+     and db is /!u_/ and db is /!d_/               -> do M<U> U'
+
+    # 4 bad: 2 on top, 2 below.
+    case face U [ _ !u  _ /  _  _  _ /  _ !u  _ ]
+     and face U [ _ !d  _ /  _  _  _ /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do U (M U2)2 M' U' M'
+    case face U [ _  _  _ / !u  _  _ /  _ !u  _ ]
+     and face U [ _  _  _ / !d  _  _ /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M2 U M U' M
+    case face U [ _  _  _ /  _  _ !u /  _ !u  _ ]
+     and face U [ _  _  _ /  _  _ !d /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M2 U' M U M
+    case face U [ _ !u  _ / !u  _  _ /  _  _  _ ]
+     and face U [ _ !d  _ / !d  _  _ /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M2 U' M' U M'
+    case face U [ _ !u  _ /  _  _ !u /  _  _  _ ]
+     and face U [ _ !d  _ /  _  _ !d /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M2 U M' U' M'
+    case face U [ _  _  _ / !u  _ !u /  _  _  _ ]
+     and face U [ _  _  _ / !d  _ !d /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do (M U2)2 M' U M' U'
+
+    # 2 bad: 2 on top, 0 below.
+    case face U [ _ !u  _ /  _  _  _ /  _ !u  _ ]
+     and face U [ _ !d  _ /  _  _  _ /  _ !d  _ ]  -> do (M<U> U')2
+    case face U [ _  _  _ / !u  _  _ /  _ !u  _ ]
+     and face U [ _  _  _ / !d  _  _ /  _ !d  _ ]  -> do M<U'> U2 M<U'>
+    case face U [ _  _  _ /  _  _ !u /  _ !u  _ ]
+     and face U [ _  _  _ /  _  _ !d /  _ !d  _ ]  -> do M<U> U2 M<U>
+    case face U [ _ !u  _ / !u  _  _ /  _  _  _ ]
+     and face U [ _ !d  _ / !d  _  _ /  _  _  _ ]  -> do M' U M' U2 M' U M'
+    case face U [ _ !u  _ /  _  _ !u /  _  _  _ ]
+     and face U [ _ !d  _ /  _  _ !d /  _  _  _ ]  -> do M' U' M' U2 M' U' M'
+    case face U [ _  _  _ / !u  _ !u /  _  _  _ ]
+     and face U [ _  _  _ / !d  _ !d /  _  _  _ ]  -> do U M<U> U' M<U'>
+
+    # 2 bad: 1 on top, 1 below.
+    case face U [ _  _  _ /  _  _  _ /  _ !u  _ ]
+     and face U [ _  _  _ /  _  _  _ /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/               -> do U2 (M U')2 M' U M' U'
+    case face U [ _  _  _ /  _  _  _ /  _ !u  _ ]
+     and face U [ _  _  _ /  _  _  _ /  _ !d  _ ]
+     and db is /!u_/ and db is /!d_/               -> do (M<U'> U')2
+    case face U [ _ !u  _ /  _  _  _ /  _  _  _ ]
+     and face U [ _ !d  _ /  _  _  _ /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/               -> do (M U')2 (M' U')2
+    case face U [ _ !u  _ /  _  _  _ /  _  _  _ ]
+     and face U [ _ !d  _ /  _  _  _ /  _  _  _ ]
+     and db is /!u_/ and db is /!d_/               -> do U2 M<U'> U' M<U> U'
+    case face U [ _  _  _ / !u  _  _ /  _  _  _ ]
+     and face U [ _  _  _ / !d  _  _ /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/               -> do M<U M<U2> U>
+    case face U [ _  _  _ / !u  _  _ /  _  _  _ ]
+     and face U [ _  _  _ / !d  _  _ /  _  _  _ ]
+     and db is /!u_/ and db is /!d_/               -> do M'<U'> U2 M<U'>
+    case face U [ _  _  _ /  _  _ !u /  _  _  _ ]
+     and face U [ _  _  _ /  _  _ !d /  _  _  _ ]
+     and df is /!u_/ and df is /!d_/               -> do M<U' M<U2> U'>
+    case face U [ _  _  _ /  _  _ !u /  _  _  _ ]
+     and face U [ _  _  _ /  _  _ !d /  _  _  _ ]
+     and db is /!u_/ and db is /!d_/               -> do M'<U> U2 M<U>
+
+    # 2 bad: 0 on top, 2 below.
+    case df is /!u_/ and df is /!d_/ and db is /!u_/ and db is /!d_/ -> do M U M<U'> U M' U'
+  }
+}
+
+# --- 2. Sides ---
+
+# By where the top left edge (/ul/) and the top right edge (/ur/) are.
+# Both are good, so each has its top color facing up or down.
+algo sides "LSE: the top left and top right edges" goal solved(ul ur) {
+  match {
+    # The left edge in place.
+    case solved(ul) and uf is /ur/    -> do M2 U' M' U2 M' U'
+    case solved(ul) and ub is /ur/    -> do M2 U M U2 M U
+    case solved(ul) and df is /ur/    -> do U M U2 M U M2
+    case solved(ul) and db is /ur/    -> do U' M' U2 M' U' M2
+
+    # The left edge on the right.
+    case ur is /ul/ and ul is /ur/    -> do U' M2<U2> U'
+    case ur is /ul/ and uf is /ur/    -> do M2<U M<U2> U>
+    case ur is /ul/ and ub is /ur/    -> do M2<U' M'<U2> U'>
+    case ur is /ul/ and df is /ur/    -> do U' M'<U2> U'
+    case ur is /ul/ and db is /ur/    -> do U M<U2> U
+
+    # The left edge at the top front.
+    case uf is /ul/ and ul is /ur/    -> do M2<U' M<U2> U'>
+    case uf is /ul/ and solved(ur)    -> do M2 U M' U2 M' U
+    case uf is /ul/ and ub is /ur/    -> do M2<U'> U
+    case uf is /ul/ and df is /ur/    -> do (U2 M')2 U M2 U'
+    case uf is /ul/ and db is /ur/    -> do M U2 M U M2 U
+
+    # The left edge at the top back.
+    case ub is /ul/ and ul is /ur/    -> do M2<U M'<U2> U>
+    case ub is /ul/ and solved(ur)    -> do M2 U' M U2 M U'
+    case ub is /ul/ and uf is /ur/    -> do M2<U> U'
+    case ub is /ul/ and df is /ur/    -> do M' U2 M' U' M2 U'
+    case ub is /ul/ and db is /ur/    -> do (U2 M)2 U' M2 U
+
+    # The left edge at the bottom front.
+    case df is /ul/ and ul is /ur/    -> do U M'<U2> U
+    case df is /ul/ and solved(ur)    -> do U' M U2 M U' M2
+    case df is /ul/ and uf is /ur/    -> do (U2 M')2 U' M2 U
+    case df is /ul/ and ub is /ur/    -> do M' U2 M' U M2 U
+    case df is /ul/ and db is /ur/    -> do U M2<U'>
+
+    # The left edge at the bottom back.
+    case db is /ul/ and ul is /ur/    -> do U' M<U2> U'
+    case db is /ul/ and solved(ur)    -> do U M' U2 M' U M2
+    case db is /ul/ and uf is /ur/    -> do M U2 M U' M2 U'
+    case db is /ul/ and ub is /ur/    -> do (U2 M)2 U M2 U'
+    case db is /ul/ and df is /ur/    -> do U' M2<U>
+  }
+}
+
+# --- 3. Middle ---
+
+# The cube is exactly as a short sequence leaves a solved one: undo it.
+algo middle "LSE: the last four edges" goal solved(cube) {
+  match {
+    case cube == M U2 M' U2         -> do U2 M<U2>
+    case cube == M' U2 M U2         -> do U2 M'<U2>
+    case cube == U2 M U2 M'         -> do M<U2> U2
+    case cube == U2 M' U2 M         -> do M'<U2> U2
+    case cube == U2 M2 U2 M2        -> do (M2 U2)2
+    case cube == M U2 M U2 M2       -> do M2 (U2 M')2
+    case cube == M U2 M2 U2 M       -> do M' U2 M2 U2 M'
+    case cube == M' U2 M' U2 M2     -> do M2 (U2 M)2
+    case cube == M2 U2 M U2 M       -> do (M' U2)2 M2
+    case cube == M2 U2 M' U2 M'     -> do (M U2)2 M2
+    case cube == U2 M U2 M2 U2 M U2 -> do U2<M' U2 M2 U2 M'>
+  }
+}

@@ -1,0 +1,75 @@
+# roux.rbk — the Roux method (Gilles Roux, 2003): the second most used
+# speedcubing method, after CFOP.
+#
+# The steps:
+#   1. Blocks.  Two 1x2x3 blocks, one on the left side and one on the
+#      right: everything in the first two layers but the middle slice.
+#                                                        (below; f2l.rbk)
+#   2. CMLL.  The four top corners, in one of 42 cases.       (cmll.rbk)
+#   3. LSE.  The last six edges, turning only the middle slice and the
+#      top: orient them, place the two side ones, then the last four.
+#                                                             (lse.rbk)
+#
+# There is no cross and no turning the cube over or round: once the blocks
+# are built, only the top and the middle slice turn.
+#
+# How this differs from a Roux solver's blocks.  A person builds each block
+# freely, planning the first one whole while inspecting the cube (about 8
+# turns), and uses the free middle slice to build the second (about 14).
+# That is planning, not rules, so this file builds the blocks the way CFOP
+# builds its first two layers: the bottom edge of each block, then the four
+# corner and edge pairs (f2l.rbk), turning the cube to reach them.  It
+# takes about 38 turns, where a person takes about 22.  From there on the
+# steps are Roux's own.
+
+import f2l
+import cmll
+import lse
+
+# The pairs' sequences never turn the middle slice, so a pair's edge at the
+# bottom of it would be stuck.  Swap it, with a half turn of the front or
+# back, for a top edge that belongs in the middle slice or the top (one
+# with the top or bottom color).  No pair is solved yet, so nothing is lost.
+algo raise "Lift pair edges out of the middle slice" {
+  if df is /fr/r or df is /fl/r or df is /br/r or df is /bl/r {
+    using U* {
+      case uf is /u_/r or uf is /d_/r -> do F2
+    }
+  }
+  if db is /fr/r or db is /fl/r or db is /br/r or db is /bl/r {
+    using U* {
+      case ub is /u_/r or ub is /d_/r -> do B2
+    }
+  }
+}
+
+algo blocks "The two blocks" goal solved(dl fl bl dlf dbl dr fr br dfr drb) {
+  # The front center itself, to find this side of the cube again.
+  let front = cubie(f)
+
+  # Each block's bottom edge, with that side of the cube in front.
+  algo "Bottom Edges" goal solved(dl dr) {
+    do y'
+    do f2l.edgeHome()
+    do y2
+    do f2l.edgeHome()
+    do y'
+  }
+
+  do raise
+  do f2l.pairs
+
+  # The pairs were reached by turning the cube: hold it as it was held, so
+  # that the blocks are left and right.
+  using y* {
+    case f is front -> ()
+  }
+}
+
+algo main "Roux" goal solved(cube) {
+  do blocks
+  do cmll.corners
+  do lse.orient
+  do lse.sides
+  do lse.middle
+}
