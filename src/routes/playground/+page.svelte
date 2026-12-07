@@ -48,6 +48,10 @@
 	import cmllSource from '../../../rubikon/cmll.rbk?raw';
 	import lseSource from '../../../rubikon/lse.rbk?raw';
 	import rouxSource from '../../../rubikon/roux.rbk?raw';
+	import eocrossSource from '../../../rubikon/eocross.rbk?raw';
+	import zzf2lSource from '../../../rubikon/zzf2l.rbk?raw';
+	import collSource from '../../../rubikon/coll.rbk?raw';
+	import zzSource from '../../../rubikon/zz.rbk?raw';
 
 	const player = new Player();
 
@@ -62,7 +66,11 @@
 		{ name: 'cfopFull', source: cfopFullSource },
 		{ name: 'cmll', source: cmllSource },
 		{ name: 'lse', source: lseSource },
-		{ name: 'roux', source: rouxSource }
+		{ name: 'roux', source: rouxSource },
+		{ name: 'eocross', source: eocrossSource },
+		{ name: 'zzf2l', source: zzf2lSource },
+		{ name: 'coll', source: collSource },
+		{ name: 'zz', source: zzSource }
 	]);
 	// Bumped whenever the library changes, to update the page.
 	let libraryVersion = $state(0);

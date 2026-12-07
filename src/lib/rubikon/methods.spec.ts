@@ -1,6 +1,6 @@
 // The speedcubing methods in rubikon/: CFOP (f2l.rbk, oll.rbk, pll.rbk, and
-// the methods made of them: cfop4look.rbk, cfopFull.rbk) and Roux (cmll.rbk,
-// lse.rbk, roux.rbk).
+// the methods made of them: cfop4look.rbk, cfopFull.rbk), Roux (cmll.rbk,
+// lse.rbk, roux.rbk) and ZZ (eocross.rbk, zzf2l.rbk, coll.rbk, zz.rbk).
 //
 // Each step's sequences are checked on the engine: every one solves a case
 // of its step and disturbs nothing else, together they are all the cases
@@ -44,7 +44,11 @@ const NAMES = [
 	'cfopFull',
 	'cmll',
 	'lse',
-	'roux'
+	'roux',
+	'eocross',
+	'zzf2l',
+	'coll',
+	'zz'
 ] as const;
 const SOURCES = new Map(NAMES.map((name) => [name as string, source(name)]));
 const FILES = new Map<string, RubikonFile>(
@@ -53,7 +57,7 @@ const FILES = new Map<string, RubikonFile>(
 
 // Each module's own definitions, by name.
 const EXPORTS = new Map<string, ReadonlyMap<string, Value>>();
-for (const name of ['cfop', 'f2l', 'oll', 'pll', 'cmll', 'lse']) {
+for (const name of ['cfop', 'f2l', 'oll', 'pll', 'cmll', 'lse', 'eocross', 'zzf2l', 'coll']) {
 	const file = FILES.get(name);
 	if (file === undefined) throw new Error(name);
 	EXPORTS.set(name, evaluateModule(file, EXPORTS).exports);
@@ -84,7 +88,7 @@ function caseOf(module: string, name: string): Permutation {
 // the centers), and the moves made.
 function solve(algo: string, start: Permutation): { state: Permutation; moves: Move[] } {
 	const main = parseRubikon(
-		`import f2l\nimport oll\nimport pll\nimport cmll\nimport lse\nimport roux\nalgo main { do ${algo} }`
+		`import f2l\nimport oll\nimport pll\nimport cmll\nimport lse\nimport roux\nimport eocross\nimport zzf2l\nimport coll\nalgo main { do ${algo} }`
 	);
 	const result = runMain(main, start, undefined, FILES);
 	return { state: relativeToCenters(result.state), moves: physicalMoves(result.events) };
@@ -113,6 +117,7 @@ const F2L: Location[] = [...D_EDGES, ...SLOTS.flat()];
 // The top layer's places, in reading order seen from above.
 const TOP: Location[] = ['ulb', 'ub', 'ubr', 'ul', 'ur', 'ufl', 'uf', 'urf'];
 const TOP_CORNERS: Location[] = ['urf', 'ufl', 'ulb', 'ubr'];
+const TOP_EDGES: Location[] = ['uf', 'ur', 'ub', 'ul'];
 
 function fixes(state: Permutation, places: readonly Location[]): boolean {
 	return places.every((p) => state.apply(p) === p);
@@ -371,7 +376,9 @@ describe('f2l.rbk', () => {
 	});
 });
 
-describe('cmll.rbk', () => {
+// Roux's corners (cmll.rbk) and ZZ's (coll.rbk) are the same 42 cases, with
+// the same names; COLL's sequences also keep the top edges facing up.
+describe.each(['cmll', 'coll'])('%s.rbk', (module) => {
 	// The 42 cases, by group, and how many corners of a group's cases face up.
 	const GROUPS: [number, string[]][] = [
 		[4, ['oAdjacentSwap', 'oDiagonalSwap']],
@@ -397,7 +404,7 @@ describe('cmll.rbk', () => {
 	// Every cube a sequence solves the corners of: its own case, with the top
 	// turned any way before and after.
 	const states = (name: string): Permutation[] => {
-		const undo = invertMoves(engineMoves(valueMoves('cmll', name)));
+		const undo = invertMoves(engineMoves(valueMoves(module, name)));
 		return TOP_TURNS.flatMap((before) =>
 			TOP_TURNS.map((after) =>
 				relativeToCenters(turned(applyMoves(turned(SOLVED, before), undo), after))
@@ -409,11 +416,15 @@ describe('cmll.rbk', () => {
 		expect(names.length).toBe(42);
 		for (const [up, group] of GROUPS) {
 			for (const name of group) {
-				const state = caseOf('cmll', name);
+				const state = caseOf(module, name);
 				expect(fixes(state, F2L), `${name} keeps the first two layers`).toBe(true);
 				expect(fixes(state, TOP_CORNERS), `${name} isn't a case`).toBe(false);
 				const facingUp = TOP_CORNERS.filter((p) => state.apply(p).startsWith('u')).length;
 				expect(facingUp, `${name}: corners facing up`).toBe(up);
+				if (module === 'coll') {
+					const edgesUp = TOP_EDGES.every((p) => state.apply(p).startsWith('u'));
+					expect(edgesUp, `${name} keeps the top edges facing up`).toBe(true);
+				}
 			}
 		}
 	});
@@ -435,15 +446,15 @@ describe('cmll.rbk', () => {
 
 	it('corners solves every case, however the top is turned', () => {
 		for (const name of names) {
-			const own = faceTurns(engineMoves(valueMoves('cmll', name)));
+			const own = faceTurns(engineMoves(valueMoves(module, name)));
 			for (const start of states(name)) {
-				const { state: end, moves } = solve('cmll.corners', start);
+				const { state: end, moves } = solve(`${module}.corners`, start);
 				expect(fixes(end, [...F2L, ...TOP_CORNERS]), name).toBe(true);
 				expect(faceTurns(moves), name).toBeLessThanOrEqual(own + 1);
 			}
 		}
 		for (const u of TOP_TURNS) {
-			const { state: end } = solve('cmll.corners', turned(SOLVED, u));
+			const { state: end } = solve(`${module}.corners`, turned(SOLVED, u));
 			expect(end.toString(), `solved, after ${u}`).toBe('()');
 		}
 	});
@@ -518,6 +529,177 @@ describe('lse.rbk', () => {
 	}, 60_000);
 });
 
+// The twelve edge places, each spelled from the sticker ZZ judges an edge
+// by: the one on top or bottom or, in the middle layer, on the front or
+// back.
+const EDGE_PLACES: Location[] = [
+	'uf',
+	'ur',
+	'ub',
+	'ul',
+	'df',
+	'dr',
+	'db',
+	'dl',
+	'fr',
+	'fl',
+	'br',
+	'bl'
+];
+
+// Which edges are bad, as ZZ counts them: a 0 or 1 for each place.  An edge
+// is good when the sticker it is judged by is the one its place is judged
+// by: its top or bottom color or, for a middle layer edge, its front or
+// back color.
+function badEdges(state: Permutation): string {
+	const from = state.inverse();
+	return EDGE_PLACES.map((place) => {
+		const [shown, other] = from.apply(place);
+		const bad =
+			'lr'.includes(shown ?? '') || ('fb'.includes(shown ?? '') && 'ud'.includes(other ?? ''));
+		return bad ? '1' : '0';
+	}).join('');
+}
+const ALL_GOOD = '000000000000';
+
+describe('eocross.rbk', () => {
+	// A cube for every pattern of bad edges: an even number of the twelve.
+	const patterns = new Map<string, Permutation>([[ALL_GOOD, SOLVED]]);
+	let frontier = [SOLVED];
+	while (frontier.length > 0) {
+		const next: Permutation[] = [];
+		for (const state of frontier) {
+			for (const name of FACES) {
+				for (const turns of [1, 2, 3] as Turns[]) {
+					const after = applyMoves(state, [{ name, turns }]);
+					const key = badEdges(after);
+					if (!patterns.has(key)) {
+						patterns.set(key, after);
+						next.push(after);
+					}
+				}
+			}
+		}
+		frontier = next;
+	}
+
+	it('orient makes every edge good, from each of the 2048 patterns of bad edges', () => {
+		expect(patterns.size).toBe(2048);
+		let most = 0;
+		let total = 0;
+		for (const [pattern, start] of patterns) {
+			const { state: end, moves } = solve('eocross.orient', start);
+			expect(badEdges(end), pattern).toBe(ALL_GOOD);
+			most = Math.max(most, faceTurns(moves));
+			total += faceTurns(moves);
+		}
+		console.log(`EO: ${(total / patterns.size).toFixed(2)} turns on average, ${most} at most`);
+		expect(most).toBeLessThanOrEqual(15);
+	}, 60_000);
+
+	it('cross solves the bottom edges and keeps every edge good', () => {
+		let most = 0;
+		for (const [i, start] of scrambles(2006, 200).entries()) {
+			const eo = solve('eocross.orient', start);
+			const { state: end, moves } = solve('eocross.cross', eo.state);
+			expect(fixes(end, D_EDGES), `cross ${i}`).toBe(true);
+			expect(badEdges(end), `cross ${i}`).toBe(ALL_GOOD);
+			// No quarter turn of the front or back.
+			const flips = moves.filter((m) => 'FB'.includes(m.name) && m.turns !== 2);
+			expect(flips, `cross ${i}`).toEqual([]);
+			most = Math.max(most, faceTurns(moves));
+		}
+		expect(most).toBeLessThanOrEqual(16);
+	});
+});
+
+// A sequence in a mirror, left for right.
+function mirrored(moves: Move[]): Move[] {
+	return moves.map((m) => ({
+		name: m.name === 'R' ? 'L' : m.name === 'L' ? 'R' : m.name,
+		turns: (4 - m.turns) as Turns
+	}));
+}
+
+describe('zzf2l.rbk', () => {
+	const names = numbered('pair', 20);
+	const cases = new Map(names.map((name) => [name, caseOf('zzf2l', name)]));
+	const others = [...D_EDGES, ...SLOTS.slice(1).flat()];
+
+	it('has 20 sequences in R and U, each solving the front right pair and keeping the rest', () => {
+		for (const [name, state] of cases) {
+			const moves = engineMoves(valueMoves('zzf2l', name));
+			expect(
+				moves.every((m) => 'RU'.includes(m.name)),
+				`${name} turns only R and U`
+			).toBe(true);
+			expect(fixes(state, others), `${name} keeps the cross and the other slots`).toBe(true);
+			expect(fixes(state, ['dfr', 'fr']), `${name} isn't a case`).toBe(false);
+		}
+	});
+
+	it('covers every place the pair can be, on top or in its slot, with a good edge', () => {
+		// The corner in one of 5 places, 3 ways round; the edge in one of 5,
+		// the one way round that is good: 75, one of them solved.
+		const seen = new Map<string, string>();
+		for (const [name, state] of cases) {
+			expect(badEdges(state), name).toBe(ALL_GOOD);
+			const own = new Set(
+				TOP_TURNS.map((u) => {
+					const t = turned(state, u);
+					return `${t.apply('dfr')} ${t.apply('fr')}`;
+				})
+			);
+			for (const key of own) {
+				expect(seen.get(key), `${name} is the same case as ${seen.get(key)}`).toBeUndefined();
+				seen.set(key, name);
+			}
+		}
+		expect(seen.size).toBe(74);
+	});
+
+	it('pairs solves every case, right or left, front or back, however the top is turned', () => {
+		for (const name of names) {
+			const sequence = engineMoves(valueMoves('zzf2l', name));
+			const own = faceTurns(sequence);
+			const right = permutationOf(invertMoves(sequence));
+			const left = permutationOf(invertMoves(mirrored(sequence)));
+			for (const [side, state] of [
+				['right', right],
+				['left', left]
+			] as const) {
+				for (const u of TOP_TURNS) {
+					for (const y of ['', 'y2']) {
+						const start = turned(state, `${u} ${y}`.trim());
+						const { state: end, moves } = solve('zzf2l.pairs', start);
+						expect(fixes(end, F2L), `${name} ${side} after ${u} ${y}`).toBe(true);
+						expect(faceTurns(moves), `${name} ${side}`).toBeLessThanOrEqual(own + 1);
+					}
+				}
+			}
+		}
+	});
+
+	it('after the cross, solves the first two layers with R, U and L, keeping every edge good', () => {
+		for (const [i, start] of scrambles(20, 200).entries()) {
+			const eo = solve('eocross.orient', start);
+			const cross = solve('eocross.cross', eo.state);
+			const { state: end, moves } = solve('zzf2l.pairs', cross.state);
+			expect(fixes(end, F2L), `pairs ${i}`).toBe(true);
+			expect(badEdges(end), `pairs ${i}`).toBe(ALL_GOOD);
+			expect(
+				moves.every((m) => 'RUL'.includes(m.name)),
+				`pairs ${i}: only R, U and L`
+			).toBe(true);
+			// So the top edges already face up.
+			expect(
+				TOP_EDGES.every((p) => end.apply(p).startsWith('u')),
+				`pairs ${i}`
+			).toBe(true);
+		}
+	});
+});
+
 describe('the methods', () => {
 	const mean = (name: string, starts: Permutation[]): number => {
 		const file = FILES.get(name);
@@ -533,20 +715,23 @@ describe('the methods', () => {
 		return total / starts.length;
 	};
 
-	it('solve random scrambles, full CFOP and Roux in the fewest turns', () => {
+	it('solve random scrambles, full CFOP, Roux and ZZ in the fewest turns', () => {
 		const starts = scrambles(1982, 100);
 		const full = mean('cfopFull', starts);
 		const fourLook = mean('cfop4look', starts);
 		const roux = mean('roux', starts);
+		const zz = mean('zz', starts);
 		const basic = mean('basic', starts);
 		console.log(
-			`100 scrambles, face turns on average: cfopFull ${full}, roux ${roux}, cfop4look ${fourLook}, basic ${basic}`
+			`100 scrambles, face turns on average: cfopFull ${full}, roux ${roux}, zz ${zz}, cfop4look ${fourLook}, basic ${basic}`
 		);
 		expect(full).toBeLessThan(fourLook);
 		expect(roux).toBeLessThan(fourLook);
+		expect(zz).toBeLessThan(fourLook);
 		expect(fourLook).toBeLessThan(basic);
 		expect(full).toBeLessThan(72);
 		expect(roux).toBeLessThan(72);
+		expect(zz).toBeLessThan(72);
 	});
 
 	it('roux builds its two blocks on random scrambles', () => {
@@ -558,7 +743,7 @@ describe('the methods', () => {
 	});
 
 	it('do nothing to a solved cube', () => {
-		for (const name of ['cfopFull', 'cfop4look', 'roux']) {
+		for (const name of ['cfopFull', 'cfop4look', 'roux', 'zz']) {
 			const file = FILES.get(name);
 			if (file === undefined) throw new Error(name);
 			expect(physicalMoves(runMain(file, SOLVED, undefined, FILES).events)).toEqual([]);

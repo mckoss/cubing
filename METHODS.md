@@ -2,7 +2,7 @@
 
 The methods speedcubers use, written as Rubikon programs that
 [Cube Racing](https://mckoss.com/cubing/playground) can race against each
-other and against the Basic Modern Solution: CFOP and Roux so far. This file has the research
+other and against the Basic Modern Solution: CFOP, Roux, and ZZ so far. This file has the research
 behind them (which methods, how widely used, what their steps are, and
 where their sequences come from) and a summary of each method as it is
 written here.
@@ -11,6 +11,7 @@ written here.
 
 | Program                                  | Method                     | Sequences to learn         | Turns, on average |
 | ---------------------------------------- | -------------------------- | -------------------------- | ----------------- |
+| [`zz.rbk`](rubikon/zz.rbk)               | ZZ                         | 20 + 42 + 4                | 63.5              |
 | [`roux.rbk`](rubikon/roux.rbk)           | Roux                       | 42, and the last six edges | 65.3              |
 | [`cfopFull.rbk`](rubikon/cfopFull.rbk)   | CFOP                       | 41 + 57 + 21               | 66.8              |
 | [`cfop4look.rbk`](rubikon/cfop4look.rbk) | CFOP, four-look last layer | 41 + 10 + 6                | 74.2              |
@@ -25,16 +26,18 @@ of the methods in a cuber's hands:** see
 The programs are made of modules, one per part of a method, which other
 methods can use too:
 
-| Module                         | Steps (algos)                              | Sequences                      |
-| ------------------------------ | ------------------------------------------ | ------------------------------ |
-| [`f2l.rbk`](rubikon/f2l.rbk)   | `cross`, `pairs`; `edgeHome()` (one edge)  | `pair1` to `pair41`            |
-| [`oll.rbk`](rubikon/oll.rbk)   | `orient`; `orient2` (two looks); `corners` | `oll1` to `oll57`              |
-| [`pll.rbk`](rubikon/pll.rbk)   | `permute`; `permute2` (two looks)          | `tPerm`, `uPermA`, … (21)      |
-| [`cmll.rbk`](rubikon/cmll.rbk) | `corners`                                  | `sLeftBar`, `hColumns`, … (42) |
-| [`lse.rbk`](rubikon/lse.rbk)   | `orient`, `sides`, `middle`                | in the cases (31, 29, and 11)  |
+| Module                               | Steps (algos)                                   | Sequences                                    |
+| ------------------------------------ | ----------------------------------------------- | -------------------------------------------- |
+| [`f2l.rbk`](rubikon/f2l.rbk)         | `cross`, `pairs`; `edgeHome()` (one edge)       | `pair1` to `pair41`                          |
+| [`oll.rbk`](rubikon/oll.rbk)         | `orient`; `orient2` (two looks); `corners`      | `oll1` to `oll57`                            |
+| [`pll.rbk`](rubikon/pll.rbk)         | `permute`; `permute2` (two looks)               | `tPerm`, `uPermA`, … (21)                    |
+| [`cmll.rbk`](rubikon/cmll.rbk)       | `corners`                                       | `sLeftBar`, `hColumns`, … (42)               |
+| [`lse.rbk`](rubikon/lse.rbk)         | `orient`, `sides`, `middle`                     | in the cases (31, 29, and 11)                |
+| [`eocross.rbk`](rubikon/eocross.rbk) | `orient`, `cross`; `needs(e)` (is an edge bad?) | in the rules                                 |
+| [`zzf2l.rbk`](rubikon/zzf2l.rbk)     | `pairs`                                         | `pair1` to `pair20`                          |
+| [`coll.rbk`](rubikon/coll.rbk)       | `corners`                                       | `sLeftBar`, `hColumns`, … (42, CMLL's names) |
 
-Next: ZZ; then Petrus, if rules that plan nothing ahead can build its
-blocks.
+Next: Petrus, if rules that plan nothing ahead can build its blocks.
 
 ## Which methods, and how widely used
 
@@ -74,7 +77,7 @@ What cubers learn, in the usual order:
 | CMLL         | 42    | Roux's last four corners                                      |
 | ZBLL         | 493   | The whole last layer in one look, edges already oriented      |
 
-The first five and CMLL are in this repository. A set of hundreds (ZBLL,
+The first five, COLL, and CMLL are in this repository. A set of hundreds (ZBLL,
 ZBLS) would be a table of sequences with nothing new to say about the
 method; see "A case named by its sequence" in [LANGUAGE.md](LANGUAGE.md)
 for what would make one cheap to write.
@@ -147,6 +150,29 @@ everything else with the top layer and the middle slice.
    - _Middle_ (4.4): the last four edges can be only 12 ways; each is at
      most 7 turns from solved.
 
+### ZZ ([`zz.rbk`](rubikon/zz.rbk))
+
+Orient every edge first; after that no step needs a turn of the front or
+back face, and the last layer's edges are sure to face up.
+
+1. **EO, edge orientation** (about 7 turns). An edge is good when it can
+   go home without a quarter turn of the front or back, and bad when it
+   can't. Only those quarter turns change it: each flips the four edges on
+   its face. So bring bad edges to the front, four at a time, and turn it.
+   The file says how to tell a bad edge by looking at it.
+2. **Cross** (about 8 turns). The four bottom edges, with half turns of
+   the front and back only, so every edge stays good.
+3. **F2L** (about 31 turns). The four corner and edge pairs, as in CFOP,
+   but with turns of R and U (for a slot on the right) or L and U (on the
+   left) only. An edge is never the wrong way round, so a pair has 20
+   cases, not 41.
+4. **COLL, the top corners** (about 11 turns). The top edges already face
+   up. All four corners at once, keeping them so: the same 42 cases as
+   Roux's CMLL, with sequences that leave the edges facing up.
+5. **The top edges** (about 7 turns). Four cases, from
+   [`pll.rbk`](rubikon/pll.rbk): a cycle of three either way, or two
+   swaps.
+
 ### How these differ from a person's solve
 
 The programs follow fixed rules and plan nothing ahead.
@@ -175,9 +201,29 @@ differences:
   the top first, so each is listed as it is: 31 ways the bad edges can
   lie, where a person learns 9 shapes.
 
-So the race says less about Roux against CFOP than the table's two top
-rows suggest: with these rules they come out about even, and in cubers'
-hands Roux takes fewer turns than CFOP. The order of the methods in a
+**ZZ.** A ZZ solver counts the bad edges while inspecting the cube and
+plans the whole first step, orienting the edges and placing bottom edges
+with the same turns: either all four (EOCross) or only the front and back
+ones (EOLine, which can always be done in 9 turns, 6 on average), leaving
+the other two for the blocks. The Speedsolving wiki gives 45 turns for a
+whole solve with EOLine and 53 with EOCross (search summaries again; see
+the caution above); `zz.rbk` takes 63. Here the
+edges are oriented by rule, one bad edge at a time to the front (7 turns,
+where the fewest possible average under 5), and only then is the cross
+solved (8 more). Three smaller differences:
+
+- Rubikon has no numbers, so the rules can't count the bad edges. With 2,
+  6, or 10 of them a person turns the front once with one or three bad
+  edges on it, and is left with fours; these rules take fours first and
+  meet the odd pair at the end, which costs a turn or two.
+- A ZZ solver never turns the cube. `zzf2l.rbk` looks from the front and
+  from the back, since each case is written for the two front slots.
+- For the last layer many ZZ solvers learn ZBLL (493 cases, one look).
+  COLL and then the top edges takes two looks.
+
+So the race says less about these three methods than the table's top
+rows suggest: with these rules they come out within four turns of each
+other, and in cubers' hands Roux and ZZ take fewer turns than CFOP. The order of the methods in a
 race, and the share of turns each step takes, are what to read from the
 numbers; a method's speed in the hand also depends on how fast its turns
 are to make and how long its cases take to recognize, which nothing here
@@ -205,6 +251,17 @@ lists' own pages could not be opened):
   a COLL (the same corners, solved without flipping the top edges) from
   the lists copied in `moishy-r/moishy-cubing` and the "Best COLL
   algorithms" sheet, and for one it is an A perm.
+- **COLL:** for each of CMLL's 42 cases, the shortest known sequence that
+  keeps the first two layers and leaves the top edges facing up: 27 from
+  the COLL lists (as copied in `moishy-r/moishy-cubing`, and the "Best
+  COLL algorithms" sheet), 14 from the CMLL lists above, and one from the
+  two-look sets.
+- **ZZ's first two layers and first step:** not from a list. Each pair
+  sequence is the shortest in R and U for its case, found by search (3 to
+  9 turns); the left ones are written as its mirror image
+  (`reflect(pair7, M)`). The tables in `eocross.rbk` (which turns bring a
+  bad edge to the front, and which take a bottom edge home) are also the
+  shortest, found by search among turns that flip no edge.
 - **LSE:** not from a list. For each case, the shortest sequence in M and
   U that leaves the centers and the top corners in line, found by search
   (the published sequences don't, which Roux doesn't need them to).
@@ -238,6 +295,15 @@ Every sequence is checked on the cube engine
 - each of the 42 CMLLs keeps the first two layers and turns up as many
   corners as its group says, and together, with turns of the top before
   and after, they cover all 648 ways the top corners can be;
+- each of the 42 COLLs does the same and leaves the top edges facing up;
+- `eocross.orient` makes every edge good from each of the 2,048 patterns
+  of bad edges, in at most 15 turns, and `eocross.cross` then solves the
+  bottom edges without a quarter turn of the front or back;
+- each of ZZ's 20 pair sequences turns only R and U, solves the front
+  right pair and leaves the cross and the other pairs alone; together they
+  cover all 74 places a pair with a good edge can be; and on random
+  scrambles the pairs step turns only R, U, and L and leaves the top edges
+  facing up;
 - the three LSE steps, one after another, solve every one of the 11,520
   ways the last six edges can be, turning only M and U, in at most 11, 7,
   and 7 turns;

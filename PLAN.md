@@ -239,8 +239,12 @@ summary of each method as written here.
   Not yet: `location()` of a pattern, and a cubie printing as the pattern
   that names it now (`trace` prints it by its place as the cube was first
   held).
-- Next: ZZ, then Petrus if rules without planning ahead can do its
-  blocks.
+- Done (3.4): ZZ, as `eocross.rbk` (orient every edge, then the cross),
+  `zzf2l.rbk` (the pairs with R, U, and L only: 20 cases), `coll.rbk`
+  (the 42 corner cases, keeping the top edges), and the method `zz.rbk`,
+  which ends with `pll.rbk`. `methods.spec.ts` checks all 2,048 patterns
+  of bad edges. Nothing was added to the language for it.
+- Next: Petrus, if rules without planning ahead can do its blocks.
 - What the methods wanted from the language is in LANGUAGE.md (Proposals
   from the speedcubing methods): proposals only, not built.
 

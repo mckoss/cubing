@@ -1,0 +1,160 @@
+# eocross.rbk — how ZZ starts: orient every edge, then solve the cross
+# (EOCross).
+#
+# A module: its algos are steps for a method to call, e.g.
+#   import eocross        # then do eocross.orient, do eocross.cross
+#
+# In brief:
+#   1. Orient.  Call an edge good when it can be taken home without a
+#      quarter turn of the front or the back, and bad when it can't.  A
+#      quarter turn of the front flips the four edges on it (good to bad,
+#      bad to good); so does one of the back; no other turn changes any
+#      edge.  So: bring bad edges to the front, four at a time, and turn
+#      it.  The bad edges always come in pairs.  When only two are left,
+#      turn the front with one of them on it: that makes four.
+#   2. Cross.  Solve the four bottom edges without a quarter turn of the
+#      front or back, so that every edge stays good.
+#
+# From here on a ZZ solve needs no turn of the front or back at all, and
+# never turns the cube round to look: every remaining edge can go home
+# with turns of the top, left and right.
+#
+# How to tell a bad edge: look at its sticker on the top or bottom (for an
+# edge in the middle layer, its sticker on the front or back).
+#   - the left or right color: bad;
+#   - the top or bottom color: good;
+#   - the front or back color: look at the edge's other sticker.  If that
+#     is the top or bottom color the edge is bad; otherwise it is good.
+#
+# A ZZ solver counts the bad edges while inspecting the cube and plans
+# this whole step at once, fitting the cross (or just its front and back
+# edges, "EOLine") in with the turns that orient.  This file follows fixed
+# rules instead: it fills the front one edge at a time, and only then
+# solves the cross, edge by edge; so it takes more turns than a person
+# would.  Checks: METHODS.md.
+
+# What the edge at e needs before it can go home: a quarter turn of the
+# front, F, if it is bad; nothing, (), if it is good.  Spell the place
+# from the top or bottom (uf, dr) or, in the middle layer, from the front
+# or back (fr, bl).
+#
+# (Rubikon can't yet return a condition from a fun, so this returns a turn
+# to compare: needs(uf) == F reads "the edge at uf is bad".)
+fun needs(e: EdgeLocation): Moves {
+  if e is /l_/ or e is /r_/ { return F }
+  if (e is /f_/ or e is /b_/) and (e is /_u/ or e is /_d/) { return F }
+  return ()
+}
+
+# The turns that bring one more bad edge to the front, into a place there
+# that holds a good one.  They keep the front's other three edges on the
+# front, and are turns that flip nothing.
+fun gather(): Moves {
+  # One turn away.
+  if needs(uf) == () and needs(ur) == F { return U }
+  if needs(uf) == () and needs(ub) == F { return U2 }
+  if needs(uf) == () and needs(ul) == F { return U' }
+  if needs(fr) == () and needs(ur) == F { return R' }
+  if needs(fr) == () and needs(dr) == F { return R }
+  if needs(fr) == () and needs(br) == F { return R2 }
+  if needs(df) == () and needs(dr) == F { return D' }
+  if needs(df) == () and needs(db) == F { return D2 }
+  if needs(df) == () and needs(dl) == F { return D }
+  if needs(fl) == () and needs(ul) == F { return L }
+  if needs(fl) == () and needs(dl) == F { return L' }
+  if needs(fl) == () and needs(bl) == F { return L2 }
+  # Two turns away.
+  if needs(uf) == () and needs(dr) == F { return R U }
+  if needs(uf) == () and needs(db) == F { return F2 D2 }
+  if needs(uf) == () and needs(dl) == F { return L' U' }
+  if needs(fr) == () and needs(ul) == F { return U' R' }
+  if needs(fr) == () and needs(dl) == F { return D R }
+  if needs(fr) == () and needs(bl) == F { return F2 L2 }
+  if needs(df) == () and needs(ur) == F { return R' D' }
+  if needs(df) == () and needs(ub) == F { return F2 U2 }
+  if needs(df) == () and needs(ul) == F { return L D }
+  if needs(fl) == () and needs(ur) == F { return U L }
+  if needs(fl) == () and needs(dr) == F { return D' L' }
+  if needs(fl) == () and needs(br) == F { return F2 R2 }
+  # Three turns: the edge is at the back, with no free way round.
+  if needs(uf) == () and needs(br) == F { return R U R }
+  if needs(uf) == () and needs(bl) == F { return L U' L' }
+  if needs(fr) == () and needs(ub) == F { return U R' U' }
+  if needs(fr) == () and needs(db) == F { return D R D }
+  if needs(df) == () and needs(br) == F { return R D' R' }
+  if needs(df) == () and needs(bl) == F { return L D L }
+  if needs(fl) == () and needs(ub) == F { return U L U }
+  if needs(fl) == () and needs(db) == F { return D L' D' }
+
+  # No bad edge is off the front: two are left, both on it.  Take one
+  # off, and turn the front with the other, which makes four bad edges.
+  if needs(uf) == F { return U F }
+  if needs(df) == F { return D F }
+  return R F
+}
+
+algo orient "EO: orient all twelve edges"
+  goal needs(uf) == () and needs(ur) == () and needs(ub) == () and needs(ul) == ()
+   and needs(df) == () and needs(dr) == () and needs(db) == () and needs(dl) == ()
+   and needs(fr) == () and needs(fl) == () and needs(br) == () and needs(bl) == () {
+  until goal max 24 {
+    match {
+      # Four bad edges on the front, or on the back: turn it.
+      case needs(uf) == F and needs(fr) == F and needs(df) == F and needs(fl) == F -> do F
+      case needs(ub) == F and needs(br) == F and needs(db) == F and needs(bl) == F -> do B
+      otherwise -> do gather()
+    }
+  }
+}
+
+# The turns that take the bottom front edge home, by where it is.  It is
+# good, so it shows its bottom color on the top or bottom or, in the
+# middle layer, on the front or back.  The sequences use half turns of the
+# front and back only, and put back any bottom edge they move.
+fun frontEdge(): Moves {
+  # On top.
+  if uf is /df/ { return F2 }
+  if ur is /df/ { return U F2 }
+  if ub is /df/ { return U2 F2 }
+  if ul is /df/ { return U' F2 }
+  # In the middle layer.
+  if fr is /df/ { return D<R'> }
+  if fl is /df/ { return D'<L> }
+  if br is /df/ { return D<R> }
+  if bl is /df/ { return D'<L'> }
+  # On the bottom, in the wrong place.
+  if dr is /df/ { return R2 U F2 }
+  if db is /df/ { return B2 U2 F2 }
+  if dl is /df/ { return L2 U' F2 }
+  return ()                      # home already
+}
+
+# The same for the bottom right edge.
+fun rightEdge(): Moves {
+  # On top.
+  if uf is /dr/ { return U' R2 }
+  if ur is /dr/ { return R2 }
+  if ub is /dr/ { return U R2 }
+  if ul is /dr/ { return U2 R2 }
+  # In the middle layer.
+  if fr is /dr/ { return R' }
+  if fl is /dr/ { return D2<L> }
+  if br is /dr/ { return R }
+  if bl is /dr/ { return D2<L'> }
+  # On the bottom, in the wrong place.
+  if df is /dr/ { return F2 U' R2 }
+  if db is /dr/ { return B2 U R2 }
+  if dl is /dr/ { return L2 U2 R2 }
+  return ()
+}
+
+# The front and right edges; then the same two from the other side (y2,
+# which keeps front and back as front and back).
+algo cross "Cross: the four bottom edges" goal solved(df dr db dl) {
+  do frontEdge()
+  do rightEdge()
+  do y2
+  do frontEdge()
+  do rightEdge()
+  do y2
+}

@@ -1,0 +1,143 @@
+# zzf2l.rbk — the first two layers the way ZZ finishes them: four corner
+# and edge pairs, using only turns of the top, right and left.
+#
+# A module: its algo is a step for a method to call, e.g.
+#   import zzf2l          # then do zzf2l.pairs
+#
+# In brief: after eocross.rbk every edge is good and the cross is done.
+# Each bottom corner belongs with the middle layer edge above it, as in
+# CFOP (f2l.rbk); the pair for a slot on the right is put away with turns
+# of R and U, and for a slot on the left with L and U.  Those turns leave
+# every edge good, so the last layer's edges will already face up.  And
+# because the edges are good, a pair has only 20 cases (CFOP's
+# has 41): the edge can never be the wrong way round.
+#
+# A ZZ solver never turns the cube here, and often builds the left and
+# right sides as blocks rather than pair by pair.  This file looks from
+# the front and from the back (y2), and follows fixed rules.  The
+# sequences are the shortest in R and U for each case, found by search and
+# checked on the engine (METHODS.md); the left ones are their mirror
+# images.
+from cfop import sexy
+
+# The 20 cases: the pair for the front right slot (the corner dfr and the
+# edge fr), with each piece on top or in that slot.
+
+# Both on top.
+let pair1  = R<U>
+let pair2  = R<U'>
+let pair3  = R<U> U2 R<U'>
+let pair4  = R<U'> U R<U>
+let pair5  = R<U'> U' R<U>
+let pair6  = R<U'> U2 R<U>
+let pair7  = R<U2> sexy'
+let pair8  = R<U2> U' R<U>
+let pair9  = R<U2> U2 R<U'>
+let pair10 = R'<U2 (R2 U)2>
+let pair11 = R2<U2 R'<U'> U'>
+let pair12 = R U' R U2 R2 (U' R2)2
+
+# The edge is in the slot, the corner on top.
+let pair13 = R<U'> U2 R<U'>
+let pair14 = R<U2> U R<U>
+let pair15 = (R2 U)2 R2<U2>
+
+# The corner is in the slot, the edge on top.
+let pair16 = sexy R<U>
+let pair17 = R<U'> sexy'
+let pair18 = R' (U' R2)2 U2 R2 U R'
+
+# Both are in the slot, the corner twisted.
+let pair19 = R U2 R U R'<U> U2 R2
+let pair20 = R2 U2 R' U' R<U'> U2 R'
+
+# Lift a pair's pieces out of the other slots.  Lifting a slot's pieces to
+# the top drops a top corner and a top edge into it: first turn the top so
+# that neither is one of the pair's.
+algo freeRight "Free the front right pair, stuck in other slots" {
+  if dlf is /dfr/r or fl is /fr/r {
+    using U* { case not (ufl is /dfr/r or ub is /fr/r) -> do L' U' L }
+  }
+  if dbl is /dfr/r or bl is /fr/r {
+    using U* { case not (ulb is /dfr/r or uf is /fr/r) -> do L U L' }
+  }
+  if drb is /dfr/r or br is /fr/r {
+    using U* { case not (ubr is /dfr/r or uf is /fr/r) -> do R' U' R }
+  }
+}
+algo freeLeft "Free the front left pair, stuck in other slots" {
+  if dfr is /dlf/r or fr is /fl/r {
+    using U* { case not (urf is /dlf/r or ub is /fl/r) -> do R U R' }
+  }
+  if drb is /dlf/r or br is /fl/r {
+    using U* { case not (ubr is /dlf/r or uf is /fl/r) -> do R' U' R }
+  }
+  if dbl is /dlf/r or bl is /fl/r {
+    using U* { case not (ulb is /dlf/r or uf is /fl/r) -> do L U L' }
+  }
+}
+
+# Turn the top, and look from the front or the back (y2), until some pair
+# shows one of the cases at the front right or, in a mirror, at the front
+# left; solve it.  Each case says where the corner is and where the edge
+# is, spelled from the face the corner's bottom color, or the edge's front
+# color, is on.  If no pair shows a case, every unsolved pair has a piece
+# in another slot: free one, and look again.
+algo pairs "ZZ F2L: the four corner and edge pairs" goal solved(fr fl br bl dfr dlf dbl drb) {
+  until goal max 8 {
+    using U* y2* {
+      # At the front right, with R and U.
+      case rfu is /dfr/ and ub is /fr/ -> do pair1
+      case luf is /dfr/ and uf is /fr/ -> do pair2
+      case rub is /dfr/ and ul is /fr/ -> do pair3
+      case bru is /dfr/ and ub is /fr/ -> do pair4
+      case lbu is /dfr/ and ur is /fr/ -> do pair5
+      case urf is /dfr/ and ul is /fr/ -> do pair6
+      case ufl is /dfr/ and ur is /fr/ -> do pair7
+      case urf is /dfr/ and ur is /fr/ -> do pair8
+      case rub is /dfr/ and uf is /fr/ -> do pair9
+      case rfu is /dfr/ and uf is /fr/ -> do pair10
+      case ulb is /dfr/ and ub is /fr/ -> do pair11
+      case fur is /dfr/ and uf is /fr/ -> do pair12
+
+      case rub is /dfr/ and fr is /fr/ -> do pair13
+      case bru is /dfr/ and fr is /fr/ -> do pair14
+      case urf is /dfr/ and fr is /fr/ -> do pair15
+
+      case rdf is /dfr/ and ur is /fr/ -> do pair16
+      case frd is /dfr/ and ur is /fr/ -> do pair17
+      case dfr is /dfr/ and ub is /fr/ -> do pair18
+
+      case rdf is /dfr/ and fr is /fr/ -> do pair19
+      case frd is /dfr/ and fr is /fr/ -> do pair20
+
+      # At the front left: the same cases in a mirror, with L and U.
+      case luf is /dlf/ and ub is /fl/ -> do reflect(pair1, M)
+      case rfu is /dlf/ and uf is /fl/ -> do reflect(pair2, M)
+      case lbu is /dlf/ and ur is /fl/ -> do reflect(pair3, M)
+      case bul is /dlf/ and ub is /fl/ -> do reflect(pair4, M)
+      case rub is /dlf/ and ul is /fl/ -> do reflect(pair5, M)
+      case ufl is /dlf/ and ur is /fl/ -> do reflect(pair6, M)
+      case urf is /dlf/ and ul is /fl/ -> do reflect(pair7, M)
+      case ufl is /dlf/ and ul is /fl/ -> do reflect(pair8, M)
+      case lbu is /dlf/ and uf is /fl/ -> do reflect(pair9, M)
+      case luf is /dlf/ and uf is /fl/ -> do reflect(pair10, M)
+      case ubr is /dlf/ and ub is /fl/ -> do reflect(pair11, M)
+      case flu is /dlf/ and uf is /fl/ -> do reflect(pair12, M)
+
+      case lbu is /dlf/ and fl is /fl/ -> do reflect(pair13, M)
+      case bul is /dlf/ and fl is /fl/ -> do reflect(pair14, M)
+      case ufl is /dlf/ and fl is /fl/ -> do reflect(pair15, M)
+
+      case lfd is /dlf/ and ul is /fl/ -> do reflect(pair16, M)
+      case fdl is /dlf/ and ul is /fl/ -> do reflect(pair17, M)
+      case dlf is /dlf/ and ub is /fl/ -> do reflect(pair18, M)
+
+      case lfd is /dlf/ and fl is /fl/ -> do reflect(pair19, M)
+      case fdl is /dlf/ and fl is /fl/ -> do reflect(pair20, M)
+    } else using y2* {
+      case not solved(fr dfr) -> do freeRight
+      case not solved(fl dlf) -> do freeLeft
+    }
+  }
+}
