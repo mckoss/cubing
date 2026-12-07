@@ -4,8 +4,10 @@ import { migrateSource } from './migrate';
 import { parseRubikon } from './parse';
 import { race, shortHash } from './racing';
 import oldBasic from './testdata/basic-2.1.rbk?raw';
+import oldF2l from './testdata/f2l-3.2.rbk?raw';
 import basic from '../../../rubikon/basic.rbk?raw';
 import cfop from '../../../rubikon/cfop.rbk?raw';
+import f2l from '../../../rubikon/f2l.rbk?raw';
 
 const storage = (programs: { name: string; source: string }[]): StorageLike => {
 	const data = new Map([
@@ -73,6 +75,25 @@ describe('stored programs from before 3.0', () => {
 			race({ kind: 'rubikon', name: 'basic', source, modules: { cfop } }, 1, { count: 25 }).stats;
 		expect(run(migrated)).toEqual(run(basic));
 		expect(run(migrated)).toMatchObject({ solved: 25 });
+	});
+});
+
+describe('the f2l example stored by 3.2', () => {
+	// roux.rbk (3.3) calls f2l.edgeHome(), which 3.2's f2l.rbk lacks.
+	const seeds = [...SEEDS, { name: 'f2l', source: f2l }];
+
+	it('is replaced by the current one, if unedited', () => {
+		expect(shortHash(oldF2l)).toBe('24fa0d7b');
+		expect(oldF2l).not.toContain('fun edgeHome');
+		expect(f2l).toContain('fun edgeHome');
+		const store = storage([{ name: 'f2l', source: oldF2l }]);
+		expect(new Library(store, seeds).get('f2l')?.source).toBe(f2l);
+	});
+
+	it('is kept, if edited', () => {
+		const edited = `# my copy\n${oldF2l}`;
+		const store = storage([{ name: 'f2l', source: edited }]);
+		expect(new Library(store, seeds).get('f2l')?.source).toBe(edited);
 	});
 });
 

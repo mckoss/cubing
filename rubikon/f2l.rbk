@@ -3,6 +3,7 @@
 #
 # A module: its algos are steps for a method to call, e.g.
 #   import f2l            # then do f2l.cross, do f2l.pairs
+# (roux.rbk builds its blocks with f2l.edgeHome() and f2l.pairs.)
 #
 # In brief (the bottom color stays down throughout):
 #   1. Cross.  Solve the four bottom edges, each lined up with the center
@@ -30,45 +31,47 @@ from cfop import sexy, sledgehammer
 
 # --- The cross ---
 
-# Each bottom edge in turn (each y), by where it is: the place is spelled
-# from the face its bottom color is on (ru: at the top right, bottom color
-# facing right).  Each sequence is the shortest that leaves the other
-# bottom edges alone.
+# The turns that take one bottom edge home: the one that belongs at the
+# front, by where it is.  The place is spelled from the face the edge's
+# bottom color is on (ru: at the top right, bottom color facing right).
+# Each sequence is the shortest that leaves the other bottom edges alone.
+fun edgeHome(): Moves {
+  # On top, its bottom color up: turn it over the front, and down.
+  if uf is /df/ { return F2 }
+  if ur is /df/ { return U F2 }
+  if ul is /df/ { return U' F2 }
+  if ub is /df/ { return U2 F2 }
+  # On top, its bottom color on a side.
+  if ru is /df/ { return R'<F> }
+  if lu is /df/ { return L<F'> }
+  if fu is /df/ { return U' R'<F> }
+  if bu is /df/ { return U R'<F> }
+  # In the middle layer: one turn if it is beside the front, else move
+  # the bottom out of the way (D) or go round by the top.
+  if rf is /df/ { return F }
+  if lf is /df/ { return F' }
+  if rb is /df/ { return R2<F> }
+  if lb is /df/ { return L2<F'> }
+  if fr is /df/ { return D<R'> }
+  if fl is /df/ { return D'<L> }
+  if br is /df/ { return D<R> }
+  if bl is /df/ { return D'<L'> }
+  # In place, but flipped.
+  if fd is /df/ { return D'<L'> F' }
+  # In another bottom place (not yet that place's own edge).
+  if dr is /df/ { return R2 U F2 }
+  if dl is /df/ { return L2 U' F2 }
+  if db is /df/ { return B2 U2 F2 }
+  if rd is /df/ { return R F }
+  if ld is /df/ { return L' F' }
+  if bd is /df/ { return D<L'> F' }
+  return ()                      # home already
+}
+
+# Each bottom edge in turn (each y).
 algo cross "Cross: the four bottom edges" goal solved(df dr db dl) {
   each y {
-    if not solved(df) {
-      match {
-        # On top, its bottom color up: turn it over the front, and down.
-        case uf is /df/ -> do F2
-        case ur is /df/ -> do U F2
-        case ul is /df/ -> do U' F2
-        case ub is /df/ -> do U2 F2
-        # On top, its bottom color on a side.
-        case ru is /df/ -> do R'<F>
-        case lu is /df/ -> do L<F'>
-        case fu is /df/ -> do U' R'<F>
-        case bu is /df/ -> do U R'<F>
-        # In the middle layer: one turn if it is beside the front, else move
-        # the bottom out of the way (D) or go round by the top.
-        case rf is /df/ -> do F
-        case lf is /df/ -> do F'
-        case rb is /df/ -> do R2<F>
-        case lb is /df/ -> do L2<F'>
-        case fr is /df/ -> do D<R'>
-        case fl is /df/ -> do D'<L>
-        case br is /df/ -> do D<R>
-        case bl is /df/ -> do D'<L'>
-        # In place, but flipped.
-        case fd is /df/ -> do D'<L'> F'
-        # In another bottom place (not yet that place's own edge).
-        case dr is /df/ -> do R2 U F2
-        case dl is /df/ -> do L2 U' F2
-        case db is /df/ -> do B2 U2 F2
-        case rd is /df/ -> do R F
-        case ld is /df/ -> do L' F'
-        case bd is /df/ -> do D<L'> F'
-      }
-    }
+    do edgeHome()
   }
 }
 

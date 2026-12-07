@@ -120,8 +120,8 @@ export class Scope implements Env {
 
 // --- Types ---
 
-// The kinds of value each type takes.  Types not listed here (Int, Cubie,
-// Orient, …) aren't checked yet.
+// The kinds of value each type takes.  Types not listed here (Int, Orient,
+// …) aren't checked yet.
 const TYPE_KINDS: Readonly<Record<string, readonly Kind[]>> = {
 	Moves: ['moves'],
 	Permutation: ['permutation', 'moves'],
@@ -130,6 +130,7 @@ const TYPE_KINDS: Readonly<Record<string, readonly Kind[]>> = {
 	CornerLocation: ['location'],
 	CenterLocation: ['location'],
 	Pattern: ['pattern'],
+	Cubie: ['cubie', 'pattern'],
 	Bool: ['bool'],
 	Set: ['places', 'location']
 };
@@ -166,6 +167,10 @@ export function formatValue(value: Value): string {
 		}
 		case 'bool':
 			return String(value.value);
+		case 'cubie':
+			// By its place as the cube was first held (not yet by the pattern
+			// that names it now).
+			return `cubie(${value.sticker})`;
 		case 'fun':
 		case 'algo':
 			return value.name;
@@ -348,10 +353,18 @@ class Runner {
 	}
 
 	private value(expr: Expr, scope: Env, ctx: Context): Value {
-		return evaluateValue(expr, this.reading(ctx), scope);
+		return evaluateValue(expr, this.reading(ctx), scope, this.orientation);
 	}
 
-	private test(cond: Cond, scope: Env, ctx: Context, state = this.reading(ctx)): boolean {
+	// state and held: the cube to read and how it is held (a search's
+	// candidate, as if its turns had been made), or the cube as it is.
+	private test(
+		cond: Cond,
+		scope: Env,
+		ctx: Context,
+		state = this.reading(ctx),
+		held = this.orientation
+	): boolean {
 		if (cond.kind === 'goal') {
 			// The algo's goal, read in the frame the algo started in.
 			const running = ctx.algo;
@@ -360,11 +373,11 @@ class Runner {
 			}
 			return this.goalHolds(running.def.goal, running.scope, running.orientation);
 		}
-		return evaluateCondition(cond, state, scope);
+		return evaluateCondition(cond, state, scope, held);
 	}
 
 	private goalHolds(goal: Cond, scope: Env, orientation: Permutation): boolean {
-		return evaluateCondition(goal, this.stateIn(orientation), scope);
+		return evaluateCondition(goal, this.stateIn(orientation), scope, orientation);
 	}
 
 	// --- Algos ---
@@ -625,8 +638,12 @@ class Runner {
 		const generators = s.generators.flatMap((g) => evaluateMoves(g, scope));
 		for (const candidate of searchCandidates(generators)) {
 			this.step(s.loc);
-			const state = applyMoves(this.reading(ctx), engineMoves(candidate));
-			const found = s.cases.find((c) => this.test(c.cond, scope, ctx, state));
+			const turns = engineMoves(candidate);
+			const state = applyMoves(this.reading(ctx), turns);
+			const held = turns
+				.filter((move) => isRotation(move.name))
+				.reduce((h, move) => h.compose(perm(move.name, move.turns)), this.orientation);
+			const found = s.cases.find((c) => this.test(c.cond, scope, ctx, state, held));
 			if (found !== undefined) {
 				this.usingAction(found.action, s.as, candidate, scope, ctx);
 				return;

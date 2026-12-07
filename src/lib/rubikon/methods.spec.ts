@@ -1,5 +1,6 @@
-// The speedcubing methods in rubikon/ (f2l.rbk, oll.rbk, pll.rbk, and the
-// methods made of them: cfop4look.rbk, cfopFull.rbk).
+// The speedcubing methods in rubikon/: CFOP (f2l.rbk, oll.rbk, pll.rbk, and
+// the methods made of them: cfop4look.rbk, cfopFull.rbk) and Roux (cmll.rbk,
+// lse.rbk, roux.rbk).
 //
 // Each step's sequences are checked on the engine: every one solves a case
 // of its step and disturbs nothing else, together they are all the cases
@@ -15,7 +16,15 @@ import { engineMoves, type Moves } from './moves';
 import { evaluateModule, physicalMoves, runMain } from './runtime';
 import type { Value } from './values';
 import { Permutation } from '../cube/permutation';
-import { applyMoves, FACES, parseMoves, perm, permutationOf, type Move } from '../cube/moves';
+import {
+	applyMoves,
+	FACES,
+	invertMoves,
+	parseMoves,
+	perm,
+	permutationOf,
+	type Move
+} from '../cube/moves';
 import { MoveList } from '../cube/move-list';
 import type { Location, Turns } from '../cube/types';
 
@@ -25,7 +34,18 @@ function source(name: string): string {
 	return readFileSync(new URL(`../../../rubikon/${name}.rbk`, import.meta.url), 'utf8');
 }
 
-const NAMES = ['cfop', 'basic', 'f2l', 'oll', 'pll', 'cfop4look', 'cfopFull'] as const;
+const NAMES = [
+	'cfop',
+	'basic',
+	'f2l',
+	'oll',
+	'pll',
+	'cfop4look',
+	'cfopFull',
+	'cmll',
+	'lse',
+	'roux'
+] as const;
 const SOURCES = new Map(NAMES.map((name) => [name as string, source(name)]));
 const FILES = new Map<string, RubikonFile>(
 	[...SOURCES].map(([name, text]) => [name, parseRubikon(text)])
@@ -33,7 +53,7 @@ const FILES = new Map<string, RubikonFile>(
 
 // Each module's own definitions, by name.
 const EXPORTS = new Map<string, ReadonlyMap<string, Value>>();
-for (const name of ['cfop', 'f2l', 'oll', 'pll']) {
+for (const name of ['cfop', 'f2l', 'oll', 'pll', 'cmll', 'lse']) {
 	const file = FILES.get(name);
 	if (file === undefined) throw new Error(name);
 	EXPORTS.set(name, evaluateModule(file, EXPORTS).exports);
@@ -63,7 +83,9 @@ function caseOf(module: string, name: string): Permutation {
 // Run an algo of one of the modules on a cube: the cube after (relative to
 // the centers), and the moves made.
 function solve(algo: string, start: Permutation): { state: Permutation; moves: Move[] } {
-	const main = parseRubikon(`import f2l\nimport oll\nimport pll\nalgo main { do ${algo} }`);
+	const main = parseRubikon(
+		`import f2l\nimport oll\nimport pll\nimport cmll\nimport lse\nimport roux\nalgo main { do ${algo} }`
+	);
 	const result = runMain(main, start, undefined, FILES);
 	return { state: relativeToCenters(result.state), moves: physicalMoves(result.events) };
 }
@@ -90,6 +112,7 @@ const SLOTS: [Location, Location][] = [
 const F2L: Location[] = [...D_EDGES, ...SLOTS.flat()];
 // The top layer's places, in reading order seen from above.
 const TOP: Location[] = ['ulb', 'ub', 'ubr', 'ul', 'ur', 'ufl', 'uf', 'urf'];
+const TOP_CORNERS: Location[] = ['urf', 'ufl', 'ulb', 'ubr'];
 
 function fixes(state: Permutation, places: readonly Location[]): boolean {
 	return places.every((p) => state.apply(p) === p);
@@ -348,7 +371,154 @@ describe('f2l.rbk', () => {
 	});
 });
 
-describe('the CFOP methods', () => {
+describe('cmll.rbk', () => {
+	// The 42 cases, by group, and how many corners of a group's cases face up.
+	const GROUPS: [number, string[]][] = [
+		[4, ['oAdjacentSwap', 'oDiagonalSwap']],
+		[0, ['hColumns', 'hRows', 'hColumn', 'hRow']],
+		[
+			0,
+			['piRightBar', 'piBackSlash', 'piXCheckerboard', 'piForwardSlash', 'piColumns', 'piLeftBar']
+		],
+		[2, ['uForwardSlash', 'uBackSlash', 'uFrontRow', 'uRows', 'uXCheckerboard', 'uBackRow']],
+		[2, ['tLeftBar', 'tRightBar', 'tRows', 'tFrontRow', 'tBackRow', 'tColumns']],
+		[1, ['sLeftBar', 'sXCheckerboard', 'sForwardSlash', 'sColumns', 'sRightBar', 'sBackSlash']],
+		[
+			1,
+			['asRightBar', 'asColumns', 'asBackSlash', 'asXCheckerboard', 'asForwardSlash', 'asLeftBar']
+		],
+		[2, ['lMirror', 'lInverse', 'lPure', 'lFrontCommutator', 'lDiag', 'lBackCommutator']]
+	];
+	const names = GROUPS.flatMap(([, group]) => group);
+	const corners = (state: Permutation): string => {
+		const from = state.inverse();
+		return TOP_CORNERS.map((p) => from.apply(p)).join(' ');
+	};
+	// Every cube a sequence solves the corners of: its own case, with the top
+	// turned any way before and after.
+	const states = (name: string): Permutation[] => {
+		const undo = invertMoves(engineMoves(valueMoves('cmll', name)));
+		return TOP_TURNS.flatMap((before) =>
+			TOP_TURNS.map((after) =>
+				relativeToCenters(turned(applyMoves(turned(SOLVED, before), undo), after))
+			)
+		);
+	};
+
+	it('has 42 sequences, each keeping the first two layers', () => {
+		expect(names.length).toBe(42);
+		for (const [up, group] of GROUPS) {
+			for (const name of group) {
+				const state = caseOf('cmll', name);
+				expect(fixes(state, F2L), `${name} keeps the first two layers`).toBe(true);
+				expect(fixes(state, TOP_CORNERS), `${name} isn't a case`).toBe(false);
+				const facingUp = TOP_CORNERS.filter((p) => state.apply(p).startsWith('u')).length;
+				expect(facingUp, `${name}: corners facing up`).toBe(up);
+			}
+		}
+	});
+
+	it('covers every way the top corners can be', () => {
+		// 4! places times 3^4 / 3 twists: 648, four of them solved but for a
+		// turn of the top.
+		const seen = new Map<string, string>();
+		for (const u of TOP_TURNS) seen.set(corners(turned(SOLVED, u)), 'solved');
+		for (const name of names) {
+			const own = new Set(states(name).map(corners));
+			for (const key of own) {
+				expect(seen.get(key), `${name} is the same case as ${seen.get(key)}`).toBeUndefined();
+				seen.set(key, name);
+			}
+		}
+		expect(seen.size).toBe(648);
+	});
+
+	it('corners solves every case, however the top is turned', () => {
+		for (const name of names) {
+			const own = faceTurns(engineMoves(valueMoves('cmll', name)));
+			for (const start of states(name)) {
+				const { state: end, moves } = solve('cmll.corners', start);
+				expect(fixes(end, [...F2L, ...TOP_CORNERS]), name).toBe(true);
+				expect(faceTurns(moves), name).toBeLessThanOrEqual(own + 1);
+			}
+		}
+		for (const u of TOP_TURNS) {
+			const { state: end } = solve('cmll.corners', turned(SOLVED, u));
+			expect(end.toString(), `solved, after ${u}`).toBe('()');
+		}
+	});
+});
+
+describe('lse.rbk', () => {
+	const SIX: Location[] = ['uf', 'ub', 'ul', 'ur', 'df', 'db'];
+	// Every cube the last six edges can leave, with the centers and the top
+	// corners in line: all that these sequences reach, each of which turns
+	// only M and U and leaves the centers and corners as they were.
+	const all = new Map<string, Permutation>([['()', SOLVED]]);
+	const steps = ["M U M' U'", "U M U' M'", "M U2 M' U2", "M2 U M2 U'", "M' U M U'"].map((text) =>
+		parseMoves(text)
+	);
+	for (let frontier = [SOLVED]; frontier.length > 0;) {
+		const next: Permutation[] = [];
+		for (const state of frontier) {
+			for (const step of steps) {
+				const reached = applyMoves(state, step);
+				const key = reached.toString();
+				if (!all.has(key)) {
+					all.set(key, reached);
+					next.push(reached);
+				}
+			}
+		}
+		frontier = next;
+	}
+	const good = (state: Permutation): boolean => {
+		const from = state.inverse();
+		return SIX.every((p) => /^[ud]/.test(from.apply(p)));
+	};
+	const others: Location[] = [...F2L.filter((p) => p !== 'df' && p !== 'db'), ...TOP_CORNERS];
+	const onlyMU = (moves: Move[]): boolean => moves.every((m) => m.name === 'M' || m.name === 'U');
+
+	it('starts from any of the 11,520 ways the six edges can be', () => {
+		// 6! / 2 places (the corners are in place, so an even number of
+		// swaps) times 2^6 / 2 flips.
+		expect(all.size).toBe(11520);
+		for (const state of all.values()) expect(fixes(state, [...others, ...CENTERS])).toBe(true);
+	});
+
+	it('orient, sides, and middle solve every one of them, turning only M and U', () => {
+		const oriented = new Map<string, Permutation>();
+		for (const start of all.values()) {
+			const { state: end, moves } = solve('lse.orient', start);
+			expect(good(end)).toBe(true);
+			expect(fixes(end, others)).toBe(true);
+			expect(onlyMU(moves)).toBe(true);
+			expect(faceTurns(moves)).toBeLessThanOrEqual(11);
+			oriented.set(end.toString(), end);
+		}
+		expect(oriented.size).toBe(360);
+
+		const placed = new Map<string, Permutation>();
+		for (const start of oriented.values()) {
+			const { state: end, moves } = solve('lse.sides', start);
+			expect(good(end)).toBe(true);
+			expect(fixes(end, [...others, 'ul', 'ur'])).toBe(true);
+			expect(onlyMU(moves)).toBe(true);
+			expect(faceTurns(moves)).toBeLessThanOrEqual(7);
+			placed.set(end.toString(), end);
+		}
+		expect(placed.size).toBe(12);
+
+		for (const start of placed.values()) {
+			const { state: end, moves } = solve('lse.middle', start);
+			expect(end.toString()).toBe('()');
+			expect(onlyMU(moves)).toBe(true);
+			expect(faceTurns(moves)).toBeLessThanOrEqual(7);
+		}
+	}, 60_000);
+});
+
+describe('the methods', () => {
 	const mean = (name: string, starts: Permutation[]): number => {
 		const file = FILES.get(name);
 		if (file === undefined) throw new Error(name);
@@ -363,21 +533,32 @@ describe('the CFOP methods', () => {
 		return total / starts.length;
 	};
 
-	it('solve random scrambles, full CFOP in the fewest turns', () => {
+	it('solve random scrambles, full CFOP and Roux in the fewest turns', () => {
 		const starts = scrambles(1982, 100);
 		const full = mean('cfopFull', starts);
 		const fourLook = mean('cfop4look', starts);
+		const roux = mean('roux', starts);
 		const basic = mean('basic', starts);
 		console.log(
-			`100 scrambles, face turns on average: cfopFull ${full}, cfop4look ${fourLook}, basic ${basic}`
+			`100 scrambles, face turns on average: cfopFull ${full}, roux ${roux}, cfop4look ${fourLook}, basic ${basic}`
 		);
 		expect(full).toBeLessThan(fourLook);
+		expect(roux).toBeLessThan(fourLook);
 		expect(fourLook).toBeLessThan(basic);
 		expect(full).toBeLessThan(72);
+		expect(roux).toBeLessThan(72);
+	});
+
+	it('roux builds its two blocks on random scrambles', () => {
+		const blocks: Location[] = ['dl', 'fl', 'bl', 'dlf', 'dbl', 'dr', 'fr', 'br', 'dfr', 'drb'];
+		for (const [i, start] of scrambles(2003, 100).entries()) {
+			const { state: end } = solve('roux.blocks', start);
+			expect(fixes(end, blocks), `blocks ${i}`).toBe(true);
+		}
 	});
 
 	it('do nothing to a solved cube', () => {
-		for (const name of ['cfopFull', 'cfop4look']) {
+		for (const name of ['cfopFull', 'cfop4look', 'roux']) {
 			const file = FILES.get(name);
 			if (file === undefined) throw new Error(name);
 			expect(physicalMoves(runMain(file, SOLVED, undefined, FILES).events)).toEqual([]);

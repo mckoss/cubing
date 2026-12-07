@@ -493,7 +493,9 @@ method it covers:
   `solved(cube)`, states the whole claim (and is the one goal that allows
   any way of holding the cube).
 - A method that deliberately undoes earlier work would have to say so
-  (e.g. a `releases` clause on the algo); neither of ours does.
+  (e.g. a `releases` clause on the algo). Roux's last six edges does, and
+  can't say so yet: see proposal 9 under Proposals from the speedcubing
+  methods.
 - **Goals keep their frame:** a goal is checked in the orientation the cube
   had when its algo ran; the runtime accounts for later whole cube turns
   (Singmaster's `z2`), so "the top layer is solved" still means that layer
@@ -600,10 +602,15 @@ Writing CFOP in Rubikon ([METHODS.md](METHODS.md): `f2l.rbk`, `oll.rbk`,
 `pll.rbk`) needed two small things the language already promised, which
 are built: wide turns in the engine, and `==` comparing permutations
 relative to the centers (a sequence with slice or wide turns in it compares
-equal to the same thing done with face turns).
+equal to the same thing done with face turns). Roux (`cmll.rbk`,
+`lse.rbk`, `roux.rbk`) needed a third, also built: `cubie(x)`, the
+physical piece at a place, so that a method can find again the side of
+the cube it was holding in front (`let front = cubie(f)`, and later
+`using y* { case f is front -> () }`).
 
-The rest are proposals: each changes the design, so none is built. They
-are in order of how much they would shorten or clarify the files.
+The rest are proposals: each changes the design, so none is built. Those
+from CFOP (1 to 8) are in order of how much they would shorten or clarify
+its files; those from Roux (9 to 13) follow.
 
 1. **A case named by its sequence.** PLL is 21 cases that all read
    `case cube == tPerm' -> do tPerm`: "if this sequence solves it, do it".
@@ -629,6 +636,13 @@ are in order of how much they would shorten or clarify the files.
    to learn; a file could keep pictures for the cases it wants to teach
    and `try` for the rest. A list of sequences as a value (`let plls =
 [uPermA, uPermB, …]`, `try plls`) would follow.
+
+   Roux has three more such tables. `cmll.rbk` is 42 cases of four tests
+   each (`urf is /fur/ and ufl is /bru/ and …`), which no one could read
+   a case from; with the goal `solved(urf ufl ulb ubr)` it would be
+   `using U* y* { try oAdjacentSwap … }`. `==` can't stand in as it does
+   for PLL, because it compares the whole cube and CMLL doesn't care about
+   the edges.
 
 2. **Side stickers in a face picture** (open question 7's "side tabs").
    An OLL case is recognized from the top face and the stickers round its
@@ -661,8 +675,9 @@ are in order of how much they would shorten or clarify the files.
    until the corners line up with the centers and then test each piece
    (`urf is /ulb/ and ulb is /ubr/ and ubr is /urf/`). With a color as a
    value, `color(bul) == color(bru)` says "headlights at the back" with the
-   top turned any way. Roux's CMLL (where the top layer lines up with
-   nothing) will want this more.
+   top turned any way. Roux's CMLL wants it more: its cases are told apart
+   by which side stickers of the four corners match, and `cmll.rbk` says
+   none of that.
 
 5. **Conditions as values.** A `fun` can't return a condition (see PLAN.md,
    design questions), so a test used twice is written twice. `f2l.rbk`
@@ -686,6 +701,86 @@ are in order of how much they would shorten or clarify the files.
    in looks and in sequences to learn ("two looks, 78 sequences"), and
    both could be reported from the program: the `using` blocks a solve
    went through, and the lets a method uses.
+
+9. **Goals that a later step may undo for a while.** Every goal reached
+   is checked again at the end of every later algo, and that is what makes
+   a method's stages trustworthy. Roux's last six edges breaks it on
+   purpose. A Roux solver orients the edges with a sequence such as
+   `M' U' M'`, which leaves the centers a half turn out and the top a
+   quarter turn out, and puts both right only with the very last turns.
+   In Rubikon the centers being out breaks every earlier goal at once
+   (colors are named by the centers, so with the middle slice a half turn
+   out the piece called `/dl/` is another piece), and the top being out
+   breaks the corners' goal. So each step in `lse.rbk` ends with both back
+   in line: its sequences are a turn or two longer than a cuber's (16
+   turns in all for the last six edges), and a
+   step can't begin by turning the top to see a case, so `orient` lists
+   31 cases where a person learns 9 shapes. Two ways to say what the
+   method means, of which the second is the more general:
+   - the `releases` clause already noted under Algos
+     (`algo orient … releases cmll.corners`), with the goal taken up
+     again by the algo that restores it;
+   - a goal that holds **up to some turns**, written say
+     `goal solved(urf ufl ulb ubr) within U*` (the corners are right but
+     for a turn of the top), and `within U* M*` for the steps of the last
+     six edges. `within g* …` would be a condition like any other, true
+     when some turns of the generators make its condition true, so it
+     would also say "this pair is one turn of the top from made".
+     Conditions inside it would have to be read as if those turns had been
+     made, the centers included.
+
+10. **A cell that takes either of two colors** (open question 12). A Roux
+    edge is bad when it shows neither the top color nor the bottom color
+    on top. A cell can only say `!u` or `!d`, so each case of `orient`
+    needs two pictures of the same shape, and two tests for each bottom
+    edge:
+
+    ```
+    case face U [ _ !u  _ / !u  _  _ /  _ !u  _ ]
+     and face U [ _ !d  _ / !d  _  _ /  _ !d  _ ]
+     and df is /!u_/ and df is /!d_/               -> do U' M'<U>
+    ```
+
+    With a cell such as `u|d` (and `!u|d` for neither), it is the one
+    picture a cuber would draw, and the goal of the step (every edge
+    `u|d` up or down) is one line instead of six pairs of tests:
+
+    ```
+    case face U [ _ !u|d _ / !u|d _ _ / _ !u|d _ ] and df is /!u|d _/ -> do U' M'<U>
+    ```
+
+    With conditions as values (5) it could be `bad(uf) and bad(ul) and …`
+    instead.
+
+11. **A case that gives a sequence.** CFOP's cross and Roux's blocks both
+    need "the turns that take this bottom edge home", by where the edge
+    is: a table of 23 cases. As an algo it can be called from both, but an
+    algo is a block in the history, and the history merges turns only
+    inside a block: four calls made the same moves as before and counted
+    half a turn more a solve, because a `D'` ending one edge no longer
+    met the `D` starting the next. So it is a `fun` returning `Moves`,
+    which adds no block; but a `fun` can't use `match` (a case's action is
+    `do` or nothing), so the table is 23 lines of `if … { return … }`
+    (`edgeHome()` in `f2l.rbk`). Allowing `case … -> return R'<F>` in a
+    `fun` would keep it a table. (Cases that produce values were
+    discarded for algos, below; this is only `return` as an action.)
+
+12. **Holding the cube as it was.** `using y*` in a step leaves the cube
+    held however the search left it. CFOP never minds; Roux does, because
+    its last steps turn the middle slice, and which slice that is depends
+    on how the cube is held. The state alone can't always say (with the
+    middle slice's bottom edges solved by chance, the cube looks the same
+    from the side), so `roux.rbk` and `cmll.rbk` remember a center:
+    `let front = cubie(f)`, then `using y* { case f is front -> () }`. It
+    works, and reads well enough, but it is two statements round what
+    should be one: a block that ends with the cube held as it began, the
+    way `each y` already does.
+
+13. **Counting, again.** (See 8.) The turns a race reports depend on
+    where a method's algos begin and end, as 11 found: turns are merged
+    inside a block only. Either the count should merge across blocks (the
+    cube doesn't know about them), or the trace should show a `D' D` left
+    at a boundary, so a writer can see what a boundary cost.
 
 ## Problems with the current design
 

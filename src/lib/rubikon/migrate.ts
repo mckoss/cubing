@@ -66,5 +66,6 @@ function isIdentChar(c: string): boolean {
 // hash (racing.ts): a copy still exactly as it was is replaced by the
 // current example of the same name.
 export const RETIRED_SEEDS: ReadonlySet<string> = new Set([
-	'f9c7db69' // basic.rbk before 3.0
+	'f9c7db69', // basic.rbk before 3.0
+	'24fa0d7b' // f2l.rbk in 3.2, before roux.rbk needed f2l.edgeHome()
 ]);

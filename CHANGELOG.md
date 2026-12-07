@@ -5,6 +5,26 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.3.0 (2026-12-07)
+
+- Roux, the second most used speedcubing method, written in Rubikon to
+  race: two blocks, the four top corners at once (CMLL, 42 cases), then
+  the last six edges turning only the middle slice and the top. Cube
+  Racing comes with its result: 65.3 turns on average, against 66.8 for
+  cfopFull. The two come out about even here because the program builds
+  Roux's blocks by CFOP's rules; in cubers' hands Roux takes fewer turns
+  (METHODS.md says why).
+- Its steps are modules, each starting with a summary: `cmll` and `lse`.
+  The playground adds them and `roux` to a library saved earlier, and
+  replaces the `f2l` example saved by 3.2, if you hadn't changed it, with
+  the current one (which `roux` needs).
+- Rubikon: `cubie(x)` now works. It is the physical piece at a place, and
+  follows that piece through every turn, so a method can find again the
+  side of the cube it held in front: `let front = cubie(f)`, then
+  `using y* { case f is front -> () }`.
+- LANGUAGE.md: what Roux asked of the language (proposals 9 to 13, not
+  built), chiefly a way to state a goal that later steps undo for a while.
+
 ## 3.2.0 (2026-12-07)
 
 - CFOP, the method most speedcubers use, written in Rubikon, in two forms

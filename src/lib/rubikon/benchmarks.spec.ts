@@ -14,10 +14,12 @@ const rbk = (name: string): string =>
 // The races: seed 1, 500 cubes, for each of the default solvers.
 const SEED = 1;
 const CFOP = { cfop: rbk('cfop'), f2l: rbk('f2l'), oll: rbk('oll'), pll: rbk('pll') };
+const ROUX = { cfop: rbk('cfop'), f2l: rbk('f2l'), cmll: rbk('cmll'), lse: rbk('lse') };
 const RACERS: Racer[] = [
 	{ kind: 'rubikon', name: 'basic', source: rbk('basic'), modules: { cfop: rbk('cfop') } },
 	{ kind: 'rubikon', name: 'cfop4look', source: rbk('cfop4look'), modules: CFOP },
 	{ kind: 'rubikon', name: 'cfopFull', source: rbk('cfopFull'), modules: CFOP },
+	{ kind: 'rubikon', name: 'roux', source: rbk('roux'), modules: ROUX },
 	{ kind: 'typescript', id: 'basic' },
 	{ kind: 'typescript', id: 'singmaster' }
 ];

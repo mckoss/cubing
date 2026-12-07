@@ -299,6 +299,15 @@ right. A cubie from `cubie(x)` is different: it is the physical piece in
 place x now, oriented as x reads it, and it **follows that piece** through
 whole cube turns. It prints as the pattern that names it now.
 
+```
+let front = cubie(f)                  # the center now in front, itself
+…                                     # steps that turn the cube round
+using y* { case f is front -> () }    # hold the cube as it was held
+```
+
+On a solved cube `f is /f/` holds however the cube is held; `f is front`
+holds only with that center in front again.
+
 ### Face pictures
 
 A **face picture** is a pattern for a whole face, as seen looking at it:
