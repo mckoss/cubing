@@ -6,7 +6,15 @@
 
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { FACES, MOVE_NAMES, formatMove, formatMoves, parseMoves, permutationOf } from './moves';
+import {
+	FACES,
+	ROTATIONS,
+	SLICES,
+	formatMove,
+	formatMoves,
+	parseMoves,
+	permutationOf
+} from './moves';
 import type { MoveName, Turns } from './types';
 import { MoveList, type HistoryBlock } from './move-list';
 import { SOLVERS } from './solvers';
@@ -36,7 +44,9 @@ function scrambles(): string[] {
 	};
 	const turns: readonly Turns[] = [1, 2, 3];
 	for (let i = 0; i < 60; i++) {
-		const names: readonly MoveName[] = i < 40 ? FACES : MOVE_NAMES;
+		// The last 20 mix in slice and whole cube turns (the moves there were
+		// when the golden file was made; wide turns came later).
+		const names: readonly MoveName[] = i < 40 ? FACES : [...FACES, ...SLICES, ...ROTATIONS];
 		const moves = Array.from({ length: 25 }, () =>
 			formatMove({ name: pick(names), turns: pick(turns) })
 		);

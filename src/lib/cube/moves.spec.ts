@@ -7,6 +7,7 @@ import {
 	formatMoves,
 	invertMoves,
 	parseMoves,
+	perm,
 	permutationOf,
 	randomScramble,
 	reduceMoves,
@@ -97,6 +98,42 @@ describe('moves', () => {
 				reduceMoves(parseMoves("R U R' U' R U R' U' R U R' U' R U R' U' R U R' U' R U R' U'"))
 			)
 		).toBe('');
+	});
+});
+
+describe('wide turns', () => {
+	it('are a face and the slice next to it, turning together', () => {
+		const same: [string, string][] = [
+			['Rw', "R M'"],
+			['Lw', 'L M'],
+			['Uw', "U E'"],
+			['Dw', 'D E'],
+			['Fw', 'F S'],
+			['Bw', "B S'"]
+		];
+		for (const [wide, parts] of same) {
+			const p = permutationOf(parseMoves(wide));
+			expect(p.toString(), wide).toBe(permutationOf(parseMoves(parts)).toString());
+			expect(p.power(4).isIdentity(), wide).toBe(true);
+			expect(permutationOf(parseMoves(`${wide}'`)).toString()).toBe(p.inverse().toString());
+			expect(permutationOf(parseMoves(`${wide}2`)).toString()).toBe(p.power(2).toString());
+		}
+	});
+
+	it('are the opposite face, with the whole cube turned', () => {
+		// Rw turns everything but the L layer: L, then the cube like R.
+		expect(perm('L').compose(perm('x')).equals(perm('Rw'))).toBe(true);
+		expect(perm('D').compose(perm('y')).equals(perm('Uw'))).toBe(true);
+		expect(perm('B').compose(perm('z')).equals(perm('Fw'))).toBe(true);
+		expect(perm('R').compose(perm('x', 3)).equals(perm('Lw'))).toBe(true);
+	});
+
+	it('are read and written in standard notation', () => {
+		expect(formatMoves(parseMoves("Rw U Rw' Uw2 Fw2' Bw"))).toBe("Rw U Rw' Uw2 Fw2 Bw");
+		expect(formatMoves(alg("Rw U R' U' Rw' F R F'"))).toBe("Rw U R' U' Rw' F R F'");
+		expect(formatMoves(invertMoves(alg('Rw U Lw2')))).toBe("Lw2 U' Rw'");
+		expect(() => parseMoves('Mw')).toThrow();
+		expect(() => parseMoves('r U')).toThrow();
 	});
 });
 

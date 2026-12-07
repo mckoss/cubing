@@ -457,6 +457,22 @@ describe('whole cube turns', () => {
 		expect(formatMoves(physicalMoves(runBody('do y show(x)').events))).toBe("z'");
 	});
 
+	it('plays a wide turn as one move, renamed after a frame change', () => {
+		expect(formatMoves(physicalMoves(runBody('do Rw U').events))).toBe('Rw U');
+		// After an unseen y, the right is what was the back.
+		expect(formatMoves(physicalMoves(runBody("do y Rw U Rw'").events))).toBe("Bw U Bw'");
+		// A wide turn moves the centers, as a slice does: undone by its face
+		// and slice, the cube is solved.
+		expect(runBody("do Rw M R' algo goal solved(cube) { }").state.isIdentity()).toBe(true);
+	});
+
+	it('takes a wide turn as a generator, and in each', () => {
+		const found = runBody("using Rw* { case cube == L' -> () }");
+		expect(formatMoves(physicalMoves(found.events))).toBe("Rw'");
+		const each = runBody('each Uw { }');
+		expect(formatMoves(physicalMoves(each.events))).toBe('Uw Uw Uw Uw');
+	});
+
 	it('renames every move through every frame', () => {
 		for (const frame of ['x', 'y', 'z', "x y'", 'z2 x']) {
 			const f = permutationOf(parseMoves(frame));

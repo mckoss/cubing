@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_ENV, envOf, evaluateCondition, RubikonConditionError, type Env } from './conditions';
+import {
+	EMPTY_ENV,
+	envOf,
+	evaluateCondition,
+	isSolved,
+	relativeToCenters,
+	RubikonConditionError,
+	type Env
+} from './conditions';
 import { parseRubikon } from './parse';
 import type { Algo, Cond, PatternLit } from './ast';
 import { Permutation } from '../cube/permutation';
@@ -336,6 +344,51 @@ describe('==', () => {
 		expect(check("cube == R U R' U'", SOLVED)).toBe(false);
 		expect(check("cube == R U R' U'", after("R U R' U'"))).toBe(true);
 		expect(check("(R U R' U')6 == ()", SOLVED)).toBe(true);
+	});
+
+	it('compares permutations as they read relative to the centers', () => {
+		// A slice turn moves the centers: M reads as L' R.
+		expect(check("M == L' R", SOLVED)).toBe(true);
+		expect(check("cube == L' R", after('M'))).toBe(true);
+		expect(check('cube == M', after('M'))).toBe(true);
+		expect(check('cube == M', after("M'"))).toBe(false);
+		// A slice turn and a wide turn leave the centers where they started,
+		// and R' turned.
+		expect(check("cube == R'", after("M' Rw'"))).toBe(true);
+		expect(check("M' Rw' == R'", SOLVED)).toBe(true);
+		// A wide turn alone moves the centers: Rw reads as L.
+		expect(check('Rw == L', SOLVED)).toBe(true);
+		expect(check('cube == L', after('Rw'))).toBe(true);
+		expect(check('cube == ()', after("Rw L'"))).toBe(true);
+		expect(check('solved(cube)', after("Rw L'"))).toBe(true);
+		// Published sequences with slice and wide turns, and the same moves
+		// written with face turns only.
+		expect(check("R U R' U' M' U R U' Rw' == R U R' U' L R' F R F' L'", SOLVED)).toBe(true);
+		expect(check("Rw U R' U' Rw' F R F' == L F R' F' L' F R F'", SOLVED)).toBe(true);
+	});
+});
+
+describe('relativeToCenters', () => {
+	it('leaves a state whose centers are home as it is', () => {
+		const state = after("R U R' U'");
+		expect(relativeToCenters(state).equals(state)).toBe(true);
+	});
+
+	it('reads slice turns as the faces beside them, turned the other way', () => {
+		expect(relativeToCenters(after('M')).toString()).toBe(after("L' R").toString());
+		expect(relativeToCenters(after('E')).toString()).toBe(after("D' U").toString());
+		expect(relativeToCenters(after('S')).toString()).toBe(after("F' B").toString());
+		expect(relativeToCenters(after('M2 E S')).apply('u')).toBe('u');
+	});
+
+	it('is the identity exactly when the cube is solved however held', () => {
+		for (const moves of ['M E', "S M' E2", 'M2 S2 E2', "M E M' E'"]) {
+			const state = after(moves);
+			expect(relativeToCenters(state).isIdentity(), moves).toBe(isSolved(state));
+		}
+		expect(relativeToCenters(after("M E M' E'")).isIdentity()).toBe(false);
+		expect(relativeToCenters(after("Rw L'")).isIdentity()).toBe(true);
+		expect(after("Rw L'").isIdentity()).toBe(false);
 	});
 });
 

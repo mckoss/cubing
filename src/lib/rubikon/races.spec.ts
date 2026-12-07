@@ -164,6 +164,8 @@ describe('the race log', () => {
 	it('has the built-in benchmarks, marked', () => {
 		expect(BUILT_IN_RACES.map((r) => r.name)).toEqual([
 			'basic',
+			'cfop4look',
+			'cfopFull',
 			'Basic Modern Solution (TypeScript)',
 			'Singmaster (TypeScript)'
 		]);

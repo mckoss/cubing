@@ -1,0 +1,24 @@
+# cfop4look.rbk — CFOP with a four-look last layer: the first speedcubing
+# method most people learn ("beginner CFOP").
+#
+# The steps (each is explained in the file it comes from):
+#   1. Cross: the four bottom edges.                              (f2l.rbk)
+#   2. F2L: the four corner and edge pairs, 41 cases.             (f2l.rbk)
+#   3. OLL in two looks: a cross on top (3 sequences), then the top
+#      corners turned up (7 sequences).                           (oll.rbk)
+#   4. PLL in two looks: the top corners in place (2 sequences),
+#      then the top edges (4 sequences).                          (pll.rbk)
+#
+# The last layer takes four looks and 16 sequences to learn, against two
+# looks and 78 for full CFOP (cfopFull.rbk), at the cost of more turns.
+
+import f2l
+import oll
+import pll
+
+algo main "CFOP (four-look last layer)" goal solved(cube) {
+  do f2l.cross
+  do f2l.pairs
+  do oll.orient2
+  do pll.permute2
+}

@@ -594,6 +594,99 @@ or the move list.
     now marks a module's names, so question 16's `uf.1` for places would
     need another mark.
 
+## Proposals from the speedcubing methods
+
+Writing CFOP in Rubikon ([METHODS.md](METHODS.md): `f2l.rbk`, `oll.rbk`,
+`pll.rbk`) needed two small things the language already promised, which
+are built: wide turns in the engine, and `==` comparing permutations
+relative to the centers (a sequence with slice or wide turns in it compares
+equal to the same thing done with face turns).
+
+The rest are proposals: each changes the design, so none is built. They
+are in order of how much they would shorten or clarify the files.
+
+1. **A case named by its sequence.** PLL is 21 cases that all read
+   `case cube == tPerm' -> do tPerm`: "if this sequence solves it, do it".
+   The condition says nothing the sequence doesn't. OLL is worse: each of
+   57 cases is two lines of picture and corner tests that exist only to
+   pick the sequence, and they are the longest and least readable part of
+   `oll.rbk`. A form that tries sequences against the goal would replace
+   both tables:
+
+   ```
+   algo permute "PLL" goal solved(cube) {
+     using U* y* { try uPermA uPermB hPerm zPerm aPermA … }
+   }
+   ```
+
+   `try p q …` in a `using`: for each turn tried, the first sequence after
+   which the algo's goal holds is the one made. It needs a goal, and it
+   costs running each sequence on a copy of the cube (nothing for the
+   engine). OLL becomes `using U* { try oll1 … oll57 }`, F2L
+   `using U* y* { try pair1 … pair41 }` with the goal `solved(fr dfr)`, and
+   a set of hundreds (ZBLL, 493 cases) becomes a list of sequences. What is
+   lost is the description of what to look for, which is what a person has
+   to learn; a file could keep pictures for the cases it wants to teach
+   and `try` for the rest. A list of sequences as a value (`let plls =
+[uPermA, uPermB, …]`, `try plls`) would follow.
+
+2. **Side stickers in a face picture** (open question 7's "side tabs").
+   An OLL case is recognized from the top face and the stickers round its
+   sides. Today that is a picture and up to four tests:
+
+   ```
+   case face U [!u u !u / u u u / u u !u]
+       and ulb is /__u/ and ubr is /__u/ and urf is /__u/ -> do oll27
+   ```
+
+   With a row or column of side stickers round the picture (five rows:
+   the back stickers, three rows with a side sticker at each end, the
+   front stickers), it is one picture, and it is the picture on every OLL
+   sheet:
+
+   ```
+   case face U [ u _ _ / _ !u u !u u / _ u u u _ / _ u u !u _ / _ _ u ] -> do oll27
+   ```
+
+3. **A short cell for "not this face's color".** In an OLL picture every
+   cell is `u` or `!u`, and `!u` three to a row is hard to read:
+   `[!u !u !u / !u u !u / !u !u !u]`. With `.` for "another color" (in a
+   picture of U, `!u`): `[... / .u. / ...]`, `[.u. / uuu / uu.]`.
+
+4. **Comparing two stickers.** People recognize the last layer's
+   permutation by stickers that match each other, not by where each piece
+   belongs: two corners side by side showing the same color ("headlights"),
+   a corner and the edge beside it matching (a "block"). Rubikon can only
+   compare a sticker with a face's color, so `permute2` has to turn the top
+   until the corners line up with the centers and then test each piece
+   (`urf is /ulb/ and ulb is /ubr/ and ubr is /urf/`). With a color as a
+   value, `color(bul) == color(bru)` says "headlights at the back" with the
+   top turned any way. Roux's CMLL (where the top layer lines up with
+   nothing) will want this more.
+
+5. **Conditions as values.** A `fun` can't return a condition (see PLAN.md,
+   design questions), so a test used twice is written twice. `f2l.rbk`
+   would name "this pair is stuck in another slot"; `oll.rbk` avoids
+   repeating its seven corner cases only by making them an algo that both
+   `orient` and `orient2` call. Allowing `return uf is p and …` in a
+   `fun …: Bool` is enough.
+
+6. **`has`, as specified.** `cube has (urf ulb ubr)` (these three corners
+   cycle, whatever else is true) is in rubikon.md but not built, pending
+   open question 11. `permute2`'s corner cases are what it is for.
+
+7. **A sequence that leaves the cube turned over.** Eight published OLLs
+   start or continue with a turn of the whole cube and never undo it. In
+   Rubikon that silently changes the frame for everything after the `do`:
+   legal, and what `each y` relies on, but almost never meant in a `let`.
+   The files here add the turn back by hand. The checker (milestone 7)
+   could warn about a named sequence whose whole cube turns don't cancel.
+
+8. **Counting.** The race measures turns; a method's own claims are also
+   in looks and in sequences to learn ("two looks, 78 sequences"), and
+   both could be reported from the program: the `using` blocks a solve
+   went through, and the lets a method uses.
+
 ## Problems with the current design
 
 - **P hides what it undoes** in the TypeScript tables today:

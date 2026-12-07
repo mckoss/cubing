@@ -12,6 +12,9 @@ import {
 	inverseTurns,
 	isMoveName,
 	isRotation,
+	isWide,
+	WIDE_PARTS,
+	WIDES,
 	type Move,
 	type MoveName
 } from '../cube/moves';
@@ -78,6 +81,16 @@ const MIRRORS: Readonly<Record<MirrorSlice, readonly [MoveName, MoveName, MoveNa
 // faces swap and invert: R -> L', since R and L' turn the same way in
 // space.  Every other turn is inverted: U -> U', y -> y'.
 function reflectMove(move: Move, slice: MirrorSlice): Move {
+	if (isWide(move.name)) {
+		// A wide turn mirrors as its face does: Rw -> Lw' (its slice goes
+		// with it, since R -> L' and M stays as it is).
+		const face = reflectMove({ name: WIDE_PARTS[move.name][0], turns: move.turns }, slice);
+		const wide = WIDES.find((w) => WIDE_PARTS[w][0] === face.name);
+		if (wide === undefined) {
+			throw new Error(`No wide turn of ${face.name}`);
+		}
+		return { name: wide, turns: face.turns };
+	}
 	const [a, b, axisSlice, axisTurn] = MIRRORS[slice];
 	if (move.name === axisSlice || move.name === axisTurn) {
 		return move;
@@ -100,8 +113,7 @@ export function reflectMoves(moves: Moves, slice: MirrorSlice): Moves {
 
 function moveOf(token: MoveToken): Move {
 	if (!isMoveName(token.name)) {
-		// Wide turns (Rw) parse, but the engine has no permutation for them.
-		throw new RubikonEvalError(`Wide turns are not supported yet: ${token.name}`, token.loc);
+		throw new RubikonEvalError(`Not a move: ${token.name}`, token.loc);
 	}
 	return { name: token.name, turns: token.turns };
 }
@@ -271,11 +283,8 @@ function mirrorOf(expr: Expr): MirrorSlice {
 
 // show's argument: one whole cube turn (x, y', z2), nothing else.
 function showTurnOf(expr: Expr): Move {
-	if (expr.kind === 'move') {
-		const move = moveOf(expr);
-		if (isRotation(move.name)) {
-			return move;
-		}
+	if (expr.kind === 'move' && isMoveName(expr.name) && isRotation(expr.name)) {
+		return { name: expr.name, turns: expr.turns };
 	}
 	throw new RubikonEvalError(
 		"show takes one whole cube turn (x, y, or z, with an optional ' or 2); face turns are always shown",
