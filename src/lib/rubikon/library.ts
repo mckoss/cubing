@@ -22,6 +22,10 @@ import { shortHash } from './racing';
 
 const PROGRAMS_KEY = 'rubikon.library';
 const LAST_OPEN_KEY = 'rubikon.lastOpen';
+// The names of the examples this library has been given (a JSON list).
+const OFFERED_KEY = 'rubikon.examples';
+// What a library saved before that list was kept had been given.
+const FIRST_EXAMPLES: readonly string[] = ['cfop', 'basic'];
 
 // The browser's local storage, if the page may use it.
 export function browserStorage(): StorageLike | undefined {
@@ -45,7 +49,9 @@ export class Library {
 	// and lost when the page closes).
 	persisted: boolean;
 
-	// seeds: programs to start with when nothing has been saved yet.
+	// seeds: the examples, to start with when nothing has been saved yet.
+	// One added to them later is added to a saved library too, once: not
+	// over a program of that name, and not again after it's deleted.
 	constructor(
 		private readonly storage: StorageLike | undefined,
 		seeds: readonly { name: string; source: string }[] = [],
@@ -71,11 +77,16 @@ export class Library {
 				// Unreadable: start again from the seeds.
 			}
 		}
-		if (!loaded) {
-			for (const { name, source } of seeds) {
+		const offered = new Set(loaded ? (this.offered() ?? FIRST_EXAMPLES) : []);
+		const added = seeds.filter((seed) => !offered.has(seed.name));
+		for (const { name, source } of added) {
+			if (!this.programs.has(name)) {
 				this.programs.set(name, { name, source, saved: this.now() });
 			}
+		}
+		if (!loaded || added.length > 0) {
 			this.write();
+			this.writeOffered([...offered, ...added.map((seed) => seed.name)]);
 		}
 		const last = this.read(LAST_OPEN_KEY);
 		this.lastOpenName = last !== null && this.programs.has(last) ? last : null;
@@ -144,6 +155,25 @@ export class Library {
 			}
 		} catch {
 			// Not remembered; the library still works.
+		}
+	}
+
+	// The examples already given, if that was recorded.
+	private offered(): string[] | undefined {
+		try {
+			const list: unknown = JSON.parse(this.read(OFFERED_KEY) ?? 'null');
+			if (Array.isArray(list)) return list.filter((name) => typeof name === 'string');
+		} catch {
+			// Unreadable: as if not recorded.
+		}
+		return undefined;
+	}
+
+	private writeOffered(names: readonly string[]): void {
+		try {
+			this.storage?.setItem(OFFERED_KEY, JSON.stringify(names));
+		} catch {
+			// Not remembered: they'd be offered again.
 		}
 	}
 

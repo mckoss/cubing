@@ -36,6 +36,8 @@ solve, and we compare move counts. Their golden test is unchanged.
 - [rubikon.md](rubikon.md): the language specification, the settled
   design only, for writing and implementing Rubikon.
 - [rubikon-json.md](rubikon-json.md): the syntax tree the parser makes.
+- [METHODS.md](METHODS.md): the speedcubing methods written in Rubikon,
+  and the research behind them.
 
 ## Milestones
 
@@ -216,6 +218,23 @@ groups moves by algo, with descriptions.
 Needs the open questions settled: `cube has (…)` with several cycles,
 `positions(cube)`. Benchmark against the TypeScript Singmaster.
 
+### 11. Speedcubing methods
+
+The methods speedcubers use, as programs Cube Racing can race:
+[METHODS.md](METHODS.md) has the research (which methods, how widely
+used, their steps and sequences, where the sequences come from) and a
+summary of each method as written here.
+
+- Done (3.2): CFOP, as `f2l.rbk`, `oll.rbk`, and `pll.rbk` (the steps:
+  cross, 41 F2L pairs, 57 OLLs, 21 PLLs, and the two-look last layer
+  sets), and the methods `cfopFull.rbk` and `cfop4look.rbk`.
+  `methods.spec.ts` checks every sequence against its case and every algo
+  against every case.
+- Next: Roux and ZZ, then Petrus if rules without planning ahead can do
+  its blocks.
+- What the methods wanted from the language is in LANGUAGE.md (Proposals
+  from the speedcubing methods): proposals only, not built.
+
 ## Subagents
 
 After milestone 1, the syntax tree is fixed, and milestones 2 and 3 are
@@ -241,8 +260,9 @@ should change:
   when it's evaluated; the checker (7) should check `Face`/`Slice`
   arguments. Likewise `show(x y)` parses and is rejected only because its
   argument isn't a single turn.
-- **Wide turns parse, but the engine has none:** `Rw` is an evaluation
-  error until the engine gets wide turns.
+- _(Resolved in 3.2: the engine has wide turns. `Rw` is one move, the
+  face and the slice next to it; the 3D cube turns both layers together,
+  and a wide turn counts as one turn.)_
 - **`let` holds more than moves:** the evaluator takes `let` to be `Moves`,
   but `let piece = cubie(df)` will need other types. The runtime (4)
   needs values of every type in one environment.
@@ -253,10 +273,10 @@ should change:
 - **Two imports can give the same prefix** (`import cfop` and
   `import other as cfop`); the error names the first clashing qualified
   name (`Imported twice: cfop.sune`), not the clashing prefix.
-- **`cube == ()` and `solved(cube)` disagree** on a solved cube that has
-  been turned: `==` compares the raw state, `solved` allows any way of
-  holding it. `==` on cube states probably shouldn't exist, or should mean
-  "the same up to how it's held".
+- _(Resolved in 3.2: `==` on permutations compares them relative to the
+  centers, as `solved` and `is` already read the cube. Before, `cube ==
+()` and `solved(cube)` disagreed on a solved cube whose centers had been
+  moved by slices or wide turns, because `==` compared the raw state.)_
 - **Slice turns and "solved".** Colors are relative to the centers, so
   after `M` the cube reads as R and L turned: `solved(cube)` is false,
   which is right, but a stage like "place the centers" can't be written

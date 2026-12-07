@@ -1,0 +1,131 @@
+# pll.rbk — PLL: permute the last layer, the last step of CFOP.
+#
+# A module: its sequences and algos are for a method to use, e.g.
+#   import pll            # then do pll.permute, or pll.tPerm
+#
+# In brief.  The first two layers are solved and the top face is all one
+# color (after OLL), so the top layer's pieces are the right way up but not
+# yet in their places.  Counting a turn of the top as nothing, there are
+# 21 ways they can be out of place, each named after a letter its arrows
+# look like.  Look at the sides of the top layer, recognize the case, and
+# do its sequence; one last turn of the top lines everything up.
+#   - One look (permute): all 21 sequences.
+#   - Two looks (permute2), for beginners: put the corners right with one
+#     of two sequences, then the edges with one of four.
+#
+# Under each sequence is the permutation it makes, in cycle notation; where
+# the published sequence also turns the top, the comment says so (the pieces
+# cycle, then the top turns).
+#
+# Sources and checks: METHODS.md.  The sequences are the ones on the lists
+# speedcubers learn from, rewritten to show their structure (w<p> is w p w',
+# sexy is R U R' U', sledgehammer is R' F R F'); each is checked on the
+# engine to solve its case and nothing else.
+from cfop import sexy, sledgehammer
+
+# Edges only: three in a cycle (U), or two swaps (H across, Z side by side).
+let uPermA = M2<U M<U2> U>
+           # (uf ur ul)
+let uPermB = M2<U' M<U2> U'>
+           # (uf ul ur)
+let hPerm  = M2<U'> U2 M2<U'>
+           # (uf ub) (ur ul)
+let zPerm  = (M2 U')2 M' U2 M2 U2 M' U2
+           # (uf ul) (ur ub)
+
+# Corners only: three in a cycle (A), or two swaps (E).
+let aPermA = x<R' U R' D2 R<U'> D2 R2>
+           # (urf ulb ubr)
+let aPermB = x<R2 D2 R U R'<D2> U' R>
+           # (urf ubr ulb)
+let ePerm  = x'<R<U'> D R<U> D' R<U> D R<U'> D'>
+           # (urf ubr) (ufl ulb)
+
+# Two corners side by side swap, and two edges.
+let tPerm  = sexy R' F R2 U' R' U' R<U> F'
+           # (ur ul) (urf ubr)
+let jPermA = x<R2 F<R> R U2 Rw'<U> U2>
+           # (ur ub) (urf ubr)
+let jPermB = R<U> F' sexy R' F R2 U' R' U'
+           # (uf ur) (urf ubr)
+let fPerm  = (R' U')<F' sexy R' F R2 U' R' U' R<U>>
+           # (uf ub) (urf ubr)
+let rPermA = R U' R'<U'> U R<D> U' R<D'> U2 R' U'
+           # (ub ul) (urf ubr)
+let rPermB = R' U2 R<U2> F sexy R' F' R2
+           # (uf ur) (ulb ubr), then U
+
+# Two corners across the diagonal swap, and two edges.
+let yPerm  = F R<U'> U' R<U> F' sexy sledgehammer
+           # (ub ul) (urf ulb)
+let vPerm  = R' U R' U' R<D'> D R' U D' R2 U' R2<D>
+           # (ur ub) (urf ulb)
+let nPermA = (R U R')<U R<U> F' sexy R' F R2 U' R' U2>
+           # (ur ul) (ufl ubr)
+let nPermB = Rw' D' F Rw<U'> F' D Rw2 U Rw' U' Rw' F<Rw>
+           # (ur ul) (urf ulb)
+
+# Three corners cycle, and three edges (the G perms).
+let gPermA = R2 (U R')2 U' R U' R2 D U' R'<U> D'
+           # (ur ub ul) (ufl ulb ubr), then U'
+let gPermB = R'<U'> U D' R2 U R' U (R U')2 R2 D
+           # (uf ur ul) (ufl ulb ubr), then U'
+let gPermC = R2<F2 (R U2)2 R' F sexy R' F>
+           # (ur ul ub) (urf ubr ulb)
+let gPermD = sexy D R2 U' R U' (R' U)2 R2 D'
+           # (uf ub ul) (ufl ulb ubr), then U'
+
+# One look: turn the top (U*) and the cube (y*) until the cube is exactly
+# what one of the sequences solves (cube == tPerm' reads: the cube is as
+# tPerm's inverse leaves it, so tPerm solves it).
+algo permute "PLL: permute the last layer" goal solved(cube) {
+  using U* y* {
+    case solved(cube)    -> ()
+    case cube == uPermA' -> do uPermA
+    case cube == uPermB' -> do uPermB
+    case cube == hPerm'  -> do hPerm
+    case cube == zPerm'  -> do zPerm
+    case cube == aPermA' -> do aPermA
+    case cube == aPermB' -> do aPermB
+    case cube == ePerm'  -> do ePerm
+    case cube == tPerm'  -> do tPerm
+    case cube == jPermA' -> do jPermA
+    case cube == jPermB' -> do jPermB
+    case cube == fPerm'  -> do fPerm
+    case cube == rPermA' -> do rPermA
+    case cube == rPermB' -> do rPermB
+    case cube == yPerm'  -> do yPerm
+    case cube == vPerm'  -> do vPerm
+    case cube == nPermA' -> do nPermA
+    case cube == nPermB' -> do nPermB
+    case cube == gPermA' -> do gPermA
+    case cube == gPermB' -> do gPermB
+    case cube == gPermC' -> do gPermC
+    case cube == gPermD' -> do gPermD
+  }
+}
+
+# Two looks, six sequences: the corners, then the edges.
+algo permute2 "PLL in two looks" goal solved(cube) {
+
+  # Either the corners are right but for a turn of the top; or a cycle of
+  # three puts them right (aPermA: two corners that belong side by side
+  # show the same color on the side they share, "headlights"); or two swap
+  # across the diagonal (yPerm: no headlights anywhere).
+  algo "Top Corners" goal solved(urf ufl ulb ubr) {
+    using U* y* {
+      case solved(urf ufl ulb ubr)                                        -> ()
+      case urf is /ulb/ and ulb is /ubr/ and ubr is /urf/ and solved(ufl) -> do aPermA
+      case urf is /ulb/ and ulb is /urf/ and solved(ufl ubr)              -> do yPerm
+    }
+  }
+
+  algo "Top Edges" goal solved(cube) {
+    using y* {
+      case cube == uPermA' -> do uPermA
+      case cube == uPermB' -> do uPermB
+      case cube == hPerm'  -> do hPerm
+      case cube == zPerm'  -> do zPerm
+    }
+  }
+}

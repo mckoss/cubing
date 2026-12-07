@@ -60,6 +60,33 @@ describe('Library', () => {
 		expect(names(new Library(storage, SEEDS))).toEqual([]);
 	});
 
+	it('adds an example that is new since the library was saved, once', () => {
+		const storage = new FakeStorage();
+		const library = new Library(storage, SEEDS);
+		library.save('mine', 'U');
+		library.save('pll', 'let mine = U2');
+		const more = [
+			...SEEDS,
+			{ name: 'oll', source: 'let sune = U' },
+			{ name: 'pll', source: 'let t = R' }
+		];
+		const later = new Library(storage, more, () => 9);
+		expect(names(later)).toEqual(['basic', 'cfop', 'mine', 'oll', 'pll']);
+		expect(later.get('oll')).toEqual({ name: 'oll', source: 'let sune = U', saved: 9 });
+		// Never over a program of the same name.
+		expect(later.get('pll')?.source).toBe('let mine = U2');
+		// Deleted, it isn't added again.
+		later.delete('oll');
+		expect(names(new Library(storage, more))).toEqual(['basic', 'cfop', 'mine', 'pll']);
+	});
+
+	it("doesn't bring back the first examples in a library saved before examples were recorded", () => {
+		const storage = new FakeStorage();
+		storage.setItem('rubikon.library', JSON.stringify([{ name: 'mine', source: 'U', saved: 1 }]));
+		const library = new Library(storage, [...SEEDS, { name: 'oll', source: 'let sune = U' }]);
+		expect(names(library)).toEqual(['mine', 'oll']);
+	});
+
 	it('replaces a program saved again under its name', () => {
 		const library = new Library(new FakeStorage(), SEEDS);
 		library.save('cfop', 'let a = U');

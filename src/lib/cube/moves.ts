@@ -15,18 +15,24 @@ import type {
 	Rotation,
 	Slice,
 	Turns,
+	Wide,
 	CheckedAlg
 } from './types';
 
-export type { Face, Slice, Rotation, MoveName, Turns, Move } from './types';
+export type { Face, Slice, Rotation, Wide, MoveName, Turns, Move } from './types';
 
 export const FACES: readonly Face[] = ['U', 'D', 'L', 'R', 'F', 'B'];
 export const SLICES: readonly Slice[] = ['M', 'E', 'S'];
 export const ROTATIONS: readonly Rotation[] = ['x', 'y', 'z'];
-export const MOVE_NAMES: readonly MoveName[] = [...FACES, ...SLICES, ...ROTATIONS];
+export const WIDES: readonly Wide[] = ['Uw', 'Dw', 'Lw', 'Rw', 'Fw', 'Bw'];
+export const MOVE_NAMES: readonly MoveName[] = [...FACES, ...SLICES, ...ROTATIONS, ...WIDES];
 
 export function isRotation(name: MoveName): name is Rotation {
 	return ROTATIONS.some((r) => r === name);
+}
+
+export function isWide(name: MoveName): name is Wide {
+	return WIDES.some((w) => w === name);
 }
 
 export function isMoveName(name: string): name is MoveName {
@@ -99,6 +105,22 @@ const zPrime = perm('F', 3).compose(perm('S', 3)).compose(perm('B'));
 BASE.set('z', zPrime.inverse());
 POWERS.set('z3', zPrime);
 
+// A wide turn is its face and the slice next to it, turning the same way:
+// the slice's own direction follows L, D, or F, so it is reversed beside R,
+// U, and B.  Like a slice turn, it moves the centers.
+export const WIDE_PARTS: Readonly<Record<Wide, readonly [Face, Slice, Turns]>> = {
+	Rw: ['R', 'M', 3],
+	Lw: ['L', 'M', 1],
+	Uw: ['U', 'E', 3],
+	Dw: ['D', 'E', 1],
+	Fw: ['F', 'S', 1],
+	Bw: ['B', 'S', 3]
+};
+for (const wide of WIDES) {
+	const [face, slice, turns] = WIDE_PARTS[wide];
+	BASE.set(wide, perm(face).compose(perm(slice, turns)));
+}
+
 // The permutation for a move, e.g. perm('R', 3) for R'.
 export function perm(name: MoveName, turns: Turns = 1): Permutation {
 	const key: PowerKey = `${name}${turns}`;
@@ -146,7 +168,7 @@ export function invertMoves(moves: Move[]): Move[] {
 		.map(({ name, turns }) => ({ name, turns: inverseTurns(turns) }));
 }
 
-const MOVE_PATTERN = /([UDLRFBMESxyz])(2'?|'|’)?/g;
+const MOVE_PATTERN = /([UDLRFB]w?|[MESxyz])(2'?|'|’)?/g;
 
 // Parse standard notation, e.g. "R U R' U2".
 // Moves written in source code, checked at compile time: alg("R U R' U'").

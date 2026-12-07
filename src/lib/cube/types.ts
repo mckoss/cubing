@@ -81,7 +81,9 @@ export type Cube = Permutation;
 export type Face = 'U' | 'D' | 'L' | 'R' | 'F' | 'B';
 export type Slice = 'M' | 'E' | 'S';
 export type Rotation = 'x' | 'y' | 'z';
-export type MoveName = Face | Slice | Rotation;
+// A wide turn: a face and the slice next to it, together (Rw is R and M').
+export type Wide = 'Uw' | 'Dw' | 'Lw' | 'Rw' | 'Fw' | 'Bw';
+export type MoveName = Face | Slice | Rotation | Wide;
 
 // A quarter turn clockwise (1), half turn (2), or quarter turn
 // counterclockwise (3).

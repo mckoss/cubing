@@ -157,7 +157,9 @@ notation, then an optional `'` (counterclockwise) or `2` (half turn):
 | `x y z`       | the whole cube (x follows R, y U, z F)                 |
 
 `R'` and `R2` are single moves. Wide turns are always `Rw`, never lower
-case (lower case letters are places). A move must be followed by a space
+case (lower case letters are places). A wide turn is one move: the face
+and the slice next to it, turned together the way the face goes (`Rw` is
+`R M'`), and it counts as one turn. A move must be followed by a space
 or a character that can't be part of a word: `R'U` and `R2U` are errors.
 
 ### Places, patterns, and face pictures
@@ -602,6 +604,11 @@ a call: `df is p`, `uf is location(c)`.
 - `/df/ == /fd/` is false: the same piece, a different orientation.
 - `p == q` on permutations or moves compares their effect, not their
   spelling: `R2 == R R` and `sune' == antisune` are true.
+- That effect is read relative to the centers, like everything else:
+  slices and wide turns move the centers, so `M == L' R` and `Rw == L`
+  are true, and `cube == p` doesn't depend on how such turns have left the
+  cube held. So `cube == tPerm'` asks "is the cube exactly as `tPerm'`
+  leaves a solved cube?", that is, "does `tPerm` solve it?".
 - A place is never compared with a piece with `==`; use `is`.
 
 ### `has`

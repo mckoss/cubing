@@ -1,0 +1,22 @@
+# cfopFull.rbk — CFOP (the Fridrich method): by far the most used
+# speedcubing method.
+#
+# The steps (each is explained in the file it comes from):
+#   1. Cross: the four bottom edges.                              (f2l.rbk)
+#   2. F2L: the four corner and edge pairs, 41 cases.             (f2l.rbk)
+#   3. OLL: the top face all one color, 57 cases.                 (oll.rbk)
+#   4. PLL: the top layer's pieces in place, 21 cases.            (pll.rbk)
+#
+# The same first two layers as cfop4look.rbk; the last layer takes two
+# looks instead of four.
+
+import f2l
+import oll
+import pll
+
+algo main "CFOP" goal solved(cube) {
+  do f2l.cross
+  do f2l.pairs
+  do oll.orient
+  do pll.permute
+}

@@ -4,7 +4,7 @@
 
 import { Permutation } from './permutation';
 import { applyMoves, randomScramble } from './moves';
-import type { Cube, Move, MoveName } from './types';
+import type { Cube, Move, MoveName, Wide } from './types';
 import { MoveList, type Playhead } from './move-list';
 import { CubeView, type Speed } from './view';
 
@@ -19,7 +19,7 @@ export interface Stage {
 
 // The key for each move: its letter, in lower case (with Shift for
 // counterclockwise).
-type MoveKey = Lowercase<MoveName>;
+type MoveKey = Lowercase<Exclude<MoveName, Wide>>;
 const KEYS: Readonly<Record<MoveKey, MoveName>> = {
 	u: 'U',
 	d: 'D',

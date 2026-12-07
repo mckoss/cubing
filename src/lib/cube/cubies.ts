@@ -26,10 +26,11 @@ interface CubieModel<T> {
 	cubie: T;
 }
 
+// Which layers turn: an index, or several (a wide turn's two layers).
 interface Selection {
-	row?: number;
-	col?: number;
-	depth?: number;
+	row?: number | readonly number[];
+	col?: number | readonly number[];
+	depth?: number | readonly number[];
 }
 
 // A turn of the model: the cubies selected turn about an axis.
@@ -99,6 +100,37 @@ const MOVES: Readonly<Record<MoveName, ModelTurn>> = {
 		axis: 'z',
 		turns: 1,
 		selection: { depth: 1 }
+	},
+	// Wide turns: the face's layer and the one next to it.
+	Rw: {
+		axis: 'x',
+		turns: 1,
+		selection: { col: [-1, -2] }
+	},
+	Lw: {
+		axis: 'x',
+		turns: -1,
+		selection: { col: [0, 1] }
+	},
+	Uw: {
+		axis: 'y',
+		turns: 1,
+		selection: { row: [-1, -2] }
+	},
+	Dw: {
+		axis: 'y',
+		turns: -1,
+		selection: { row: [0, 1] }
+	},
+	Fw: {
+		axis: 'z',
+		turns: 1,
+		selection: { depth: [0, 1] }
+	},
+	Bw: {
+		axis: 'z',
+		turns: -1,
+		selection: { depth: [-1, -2] }
 	}
 };
 
@@ -140,10 +172,13 @@ function selectCubies<T>(cubies: CubieModel<T>[], attrs: Selection, size: number
 	return selected;
 
 	function match(attrs: Selection, cubie: CubieModel<T>): boolean {
-		for (const [attr, index] of Object.entries(attrs) as [keyof Selection, number][]) {
+		for (const [attr, wanted] of Object.entries(attrs) as [
+			keyof Selection,
+			number | readonly number[]
+		][]) {
+			const indexes = typeof wanted === 'number' ? [wanted] : wanted;
 			// Negative indexes count from the far side.
-			const value = index < 0 ? index + size : index;
-			if (value !== cubie[attr]) {
+			if (!indexes.some((index) => (index < 0 ? index + size : index) === cubie[attr])) {
 				return false;
 			}
 		}

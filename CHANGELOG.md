@@ -5,6 +5,30 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.2.0 (2026-12-07)
+
+- CFOP, the method most speedcubers use, written in Rubikon, in two forms
+  to race: `cfopFull` (cross, 41 F2L pairs, 57 OLLs, 21 PLLs) and
+  `cfop4look` (the same first two layers, then the two-look last layer
+  beginners learn: 16 sequences instead of 78). Cube Racing comes with
+  their results: 66.8 and 74.2 turns on average, against 126.9 for
+  basic.rbk.
+- The steps are modules other programs can import: `f2l`, `oll`, and
+  `pll`, each starting with a summary of what the step does and how its
+  cases are recognized.
+- The playground adds these five examples to a library saved earlier too
+  (once, and never over a program of yours with the same name).
+- Rubikon: wide turns (`Rw`, `Fw2`, …) now work. Each is one move, the
+  face and the slice next to it, and the 3D cube turns both layers
+  together.
+- Rubikon: `==` compares permutations relative to the centers, so a
+  sequence with slice or wide turns in it equals the same thing done with
+  face turns (`M == L' R`), and `cube == tPerm'` asks whether `tPerm`
+  solves the cube.
+- METHODS.md: which speedcubing methods are used and how widely, each
+  method here step by step, and where the sequences come from. LANGUAGE.md
+  lists what writing them asked of the language (proposals, not built).
+
 ## 3.1.1 (2026-11-08)
 
 - Page views are counted with the shared mckoss.com Umami analytics loader.

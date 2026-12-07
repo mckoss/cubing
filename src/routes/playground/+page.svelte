@@ -40,13 +40,23 @@
 	} from '$lib/rubikon/races';
 	import cfopSource from '../../../rubikon/cfop.rbk?raw';
 	import basicSource from '../../../rubikon/basic.rbk?raw';
+	import f2lSource from '../../../rubikon/f2l.rbk?raw';
+	import ollSource from '../../../rubikon/oll.rbk?raw';
+	import pllSource from '../../../rubikon/pll.rbk?raw';
+	import cfop4lookSource from '../../../rubikon/cfop4look.rbk?raw';
+	import cfopFullSource from '../../../rubikon/cfopFull.rbk?raw';
 
 	const player = new Player();
 
 	// The examples the library starts with (copies: they can be edited).
 	const library = new Library(browserStorage(), [
 		{ name: 'cfop', source: cfopSource },
-		{ name: 'basic', source: basicSource }
+		{ name: 'basic', source: basicSource },
+		{ name: 'f2l', source: f2lSource },
+		{ name: 'oll', source: ollSource },
+		{ name: 'pll', source: pllSource },
+		{ name: 'cfop4look', source: cfop4lookSource },
+		{ name: 'cfopFull', source: cfopFullSource }
 	]);
 	// Bumped whenever the library changes, to update the page.
 	let libraryVersion = $state(0);

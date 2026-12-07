@@ -155,9 +155,55 @@ describe('evaluateMoves', () => {
 		expect(evalError('R /df/').message).toContain('a pattern');
 		expect(evalError('R (uf ur ub)').message).toContain('a permutation');
 		expect(evalError('solved(df)').message).toContain('Unknown function: solved');
-		expect(evalError('Rw').message).toContain('Wide turns');
 		expect(evalError('(R U)1001').message).toBe('1:9: Repeat count too large (at most 1000)');
 		expect(evalError('(R)99999999999999999999').message).toContain('Repeat count too large');
+	});
+});
+
+// A wide turn (Rw) is a move of the engine's: a face and the slice next to
+// it, turning together.
+describe('wide turns', () => {
+	it('are single moves, always shown', () => {
+		expect(text("Rw U Rw' Uw2 Fw")).toBe("Rw U Rw' Uw2 Fw");
+		expect(evaluate('Rw').map((m) => m.visible)).toEqual([true]);
+	});
+
+	it('are the face and the slice next to it', () => {
+		for (const [wide, same] of [
+			['Rw', "R M'"],
+			['Lw', 'L M'],
+			['Uw', "U E'"],
+			['Dw', 'D E'],
+			['Fw', 'F S'],
+			['Bw', "B S'"]
+		] as const) {
+			for (const suffix of ['', "'", '2']) {
+				expect(cycles(`${wide}${suffix}`), `${wide}${suffix}`).toBe(cycles(`(${same})${suffix}`));
+			}
+		}
+	});
+
+	it('invert, repeat, and mirror like other moves', () => {
+		expect(text("(Rw U)'")).toBe("U' Rw'");
+		expect(text('(Rw)2')).toBe('Rw Rw');
+		expect(text('Rw<U>')).toBe("Rw U Rw'");
+		// A wide turn mirrors as its face does, taking its slice with it.
+		expect(text('reflect(Rw U Fw2, M)')).toBe("Lw' U' Fw2");
+		expect(text('reflect(Rw Uw, E)')).toBe("Rw' Dw'");
+		expect(text('reflect(Bw Lw, S)')).toBe("Fw' Lw'");
+		for (const mirror of ['M', 'E', 'S']) {
+			for (const [wide, same] of [
+				['Rw', "R M'"],
+				['Uw', "U E'"],
+				['Fw', 'F S']
+			] as const) {
+				expect(cycles(`reflect(${wide}, ${mirror})`)).toBe(cycles(`reflect(${same}, ${mirror})`));
+			}
+		}
+	});
+
+	it("can't be shown: they aren't whole cube turns", () => {
+		expect(evalError('show(Rw)').message).toContain('show takes one whole cube turn');
 	});
 });
 

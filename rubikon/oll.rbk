@@ -1,0 +1,226 @@
+# oll.rbk — OLL: orient the last layer, the third step of CFOP.
+#
+# A module: its sequences and algos are for a method to use, e.g.
+#   import oll            # then do oll.orient, or oll.oll27
+#
+# In brief.  The first two layers are solved.  Turn the top layer's pieces
+# the right way up, so the whole top face is one color, without caring
+# where they end up (PLL sorts that out next).  Counting a turn of the top
+# as nothing, there are 57 ways the top layer can be turned; cubers number
+# them 1 to 57 and group them by the shape the top color makes.  Look at
+# the top (and at which way the corners face), recognize the case, and do
+# its sequence.
+#   - One look (orient): all 57 sequences.
+#   - Two looks (orient2), for beginners: make a cross of the top color
+#     with one of three sequences, then turn the corners with one of seven.
+#
+# After each sequence is its shape and the nickname it has on the sheet the
+# sequences come from (the numbers are standard; the nicknames vary).
+#
+# Sources and checks: METHODS.md.  The sequences are rewritten to show
+# their structure (w<p> is w p w', sexy is R U R' U', sledgehammer is
+# R' F R F'; Rw is a wide turn: R and the slice next to it), and each is
+# checked on the engine to solve its case and keep the first two layers.
+from cfop import sexy, sledgehammer
+
+let oll1  = R U2 R2 F<R> U2 sledgehammer          # dot: Runway
+let oll2  = F<sexy> Fw<sexy>                      # dot: Zamboni
+let oll3  = Fw<sexy> U' F<sexy>                   # dot: Anti-Mouse
+let oll4  = Fw<sexy> U F<sexy>                    # dot: Mouse
+let oll5  = Rw'<U2 R<U> U>                        # square: Lefty Square
+let oll6  = Rw<U2 R'<U'> U'>                      # square: Righty Square
+let oll7  = Rw<U R'<U> U2>                        # lightning: Fat Sune
+let oll8  = Rw'<U' R<U'> U2>                      # lightning: Fat Antisune
+let oll9  = sexy R' F R2 U R' U' F'               # fish: Kite
+let oll10 = R<U> U sledgehammer R<U2>             # fish: Anti-Kite
+let oll11 = Rw' R2 U R' U R<U2> U M'              # lightning: Downstairs
+let oll12 = M'<R'<U'> U' R'<U2> U'>               # lightning: Upstairs
+let oll13 = Rw<U'> U' Rw<U> y' R'<U> y            # knight move: Gun
+let oll14 = R'<F> U R'<F'> F<U'>                  # knight move: Anti-Gun
+let oll15 = (Rw' U' Rw)<R'<U'> U>                 # knight move: Squeegee
+let oll16 = (Rw U Rw')<sexy>                      # knight move: Anti-Squeegee
+let oll17 = R<U> U sledgehammer U2 sledgehammer   # dot: Slash
+let oll18 = y<R U2 R2 F<R> U2 M' U R U' Rw'>      # dot: Crown
+let oll19 = M U sexy M' sledgehammer              # dot: Bunny
+let oll20 = M U sexy M2 U R U' Rw'                # dot: Checkers
+let oll21 = R<U2> U' sexy R<U'>                   # cross: Double Headlights
+let oll22 = R U2 R2 (U' R2)2 U2 R                 # cross: Pi-Shape
+let oll23 = R2 D R' U2 R<D'> U2 R'                # cross: U-Shape
+let oll24 = Rw U R' U' Rw' F<R>                   # cross: Hammerhead
+let oll25 = y<F' Rw U R' U' Rw' F R>              # cross: L-Shape
+let oll26 = R<U2> U' R<U'>                        # cross: Antisune
+let oll27 = R<U> U R<U2>                          # cross: Sune
+let oll28 = Rw U R' U' M sexy'                    # corners done: Stealth
+let oll29 = y<sexy R<U'> F'<U'> R<U>>             # awkward: Spotted Chameleon
+let oll30 = y'<F<U (R<U2> U')2>>                  # awkward: Anti-Spotted Chameleon
+let oll31 = R'<U' F<sexy'>>                       # P: Couch
+let oll32 = R<U B' U' R'<U> B>                    # P: Anti-Couch
+let oll33 = sexy sledgehammer                     # T: Key
+let oll34 = R U R2 U' R'<F> U R U' F'             # C: City
+let oll35 = (R U2)<R2 F<R> R>                     # fish: Fish Salad
+let oll36 = R'<U'> U' R'<U> U R B' R' B           # W: Sea Mew
+let oll37 = F<R<U'> U' R<U>>                      # fish: Mounted Fish
+let oll38 = R<U> sexy' U' sledgehammer            # W: Mario
+let oll39 = L<F' L'<U'> U F U'>                   # lightning: Fung
+let oll40 = R'<F<sexy> U>                         # lightning: Anti-Fung
+let oll41 = R<U> U R<U2> F<sexy>                  # awkward: Awkward Fish
+let oll42 = R'<U'> U' R'<U2> F<sexy>              # awkward: Anti-Awkward Fish
+let oll43 = y<R'<U' F'<U>>>                       # P: Anti-P
+let oll44 = Fw<sexy>                              # P: P-Shape
+let oll45 = F<sexy>                               # T: T-Shape
+let oll46 = (R' U')<sledgehammer>                 # C: Seein' Headlights
+let oll47 = F'<(L'<U'> U)2>                       # L: Anti-Breakneck
+let oll48 = F<(sexy)2>                            # L: Breakneck
+let oll49 = Rw U' Rw2 (U Rw2)2 U' Rw              # L: Right back squeezy
+let oll50 = Rw' U Rw2 (U' Rw2)2 U Rw'             # L: Right front squeezy
+let oll51 = Fw<(sexy)2>                           # line: Bottlecap
+let oll52 = R' U' R<U'> U y' R'<U> B y            # line: Rice Cooker
+let oll53 = Rw'<U' R<U'> sexy' U2>                # L: Frying Pan
+let oll54 = Rw<U R' sexy' U R U2>                 # L: Anti-Frying Pan
+let oll55 = y<R'<F> U R U' R2<F'> U' R' U R<U>>   # line: Highway
+let oll56 = (Rw' U' Rw)<(U' R'<U>)2>              # line: Streetlights
+let oll57 = sexy M' U R U' Rw'                    # corners done: H-Shape
+
+# Each case is a picture of the top face (u: the top color; !u: another).
+# A corner whose top color is on a side is then told apart by which side:
+# ulb is /_u_/ says the corner at ulb shows the top color on its second
+# face (l), /__u/ on its third (b).
+
+# The cross is made: seven ways the corners can be turned (oll21 to oll27).
+algo corners "OLL: the top corners" goal face U [u u u / u u u / u u u] {
+  using U* {
+    case face U [!u u !u / u u u / !u u !u]
+        and ulb is /__u/ and ubr is /_u_/ and ufl is /_u_/ and urf is /__u/ -> do oll21
+    case face U [!u u !u / u u u / !u u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll22
+    case face U [u u u / u u u / !u u !u]
+        and ufl is /_u_/ and urf is /__u/ -> do oll23
+    case face U [!u u u / u u u / !u u u]
+        and ulb is /__u/ and ufl is /_u_/ -> do oll24
+    case face U [u u !u / u u u / !u u u]
+        and ubr is /__u/ and ufl is /_u_/ -> do oll25
+    case face U [!u u u / u u u / !u u !u]
+        and ulb is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll26
+    case face U [!u u !u / u u u / u u !u]
+        and ulb is /__u/ and ubr is /__u/ and urf is /__u/ -> do oll27
+  }
+}
+
+# One look: turn the top until it shows one of the 57 cases.
+algo orient "OLL: orient the last layer" goal face U [u u u / u u u / u u u] {
+  using U* {
+    case face U [_ u _ / u u u / _ u _] -> do corners
+    case face U [!u !u !u / !u u !u / !u !u !u]
+        and ulb is /_u_/ and ubr is /__u/ and ufl is /__u/ and urf is /_u_/ -> do oll1
+    case face U [!u !u !u / !u u !u / !u !u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll2
+    case face U [!u !u !u / !u u !u / !u !u u]
+        and ulb is /__u/ and ubr is /__u/ and ufl is /__u/ -> do oll3
+    case face U [!u !u u / !u u !u / !u !u !u]
+        and ulb is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll4
+    case face U [!u !u !u / !u u u / !u u u]
+        and ulb is /__u/ and ubr is /__u/ and ufl is /__u/ -> do oll5
+    case face U [!u u u / !u u u / !u !u !u]
+        and ulb is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll6
+    case face U [!u u !u / u u !u / u !u !u]
+        and ulb is /__u/ and ubr is /__u/ and urf is /__u/ -> do oll7
+    case face U [u !u !u / u u !u / !u u !u]
+        and ubr is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll8
+    case face U [!u u !u / u u !u / !u !u u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /_u_/ -> do oll9
+    case face U [!u !u u / u u !u / !u u !u]
+        and ulb is /__u/ and ufl is /__u/ and urf is /__u/ -> do oll10
+    case face U [!u !u !u / !u u u / u u !u]
+        and ulb is /__u/ and ubr is /__u/ and urf is /__u/ -> do oll11
+    case face U [u u !u / !u u u / !u !u !u]
+        and ubr is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll12
+    case face U [!u !u !u / u u u / u !u !u]
+        and ulb is /__u/ and ubr is /__u/ and urf is /__u/ -> do oll13
+    case face U [!u !u !u / u u u / !u !u u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /_u_/ -> do oll14
+    case face U [!u !u !u / u u u / !u !u u]
+        and ulb is /__u/ and ubr is /__u/ and ufl is /__u/ -> do oll15
+    case face U [!u !u u / u u u / !u !u !u]
+        and ulb is /_u_/ and ufl is /_u_/ and urf is /_u_/ -> do oll16
+    case face U [u !u !u / !u u !u / !u !u u]
+        and ubr is /_u_/ and ufl is /__u/ -> do oll17
+    case face U [u !u u / !u u !u / !u !u !u]
+        and ufl is /_u_/ and urf is /__u/ -> do oll18
+    case face U [u !u u / !u u !u / !u !u !u]
+        and ufl is /__u/ and urf is /_u_/ -> do oll19
+    case face U [u !u u / !u u !u / u !u u] -> do oll20
+    case face U [u u u / u u !u / u !u u] -> do oll28
+    case face U [u !u u / u u !u / !u u !u]
+        and ufl is /__u/ and urf is /_u_/ -> do oll29
+    case face U [u u !u / !u u u / u !u !u]
+        and ubr is /_u_/ and urf is /__u/ -> do oll30
+    case face U [!u u u / !u u u / !u !u u]
+        and ulb is /__u/ and ufl is /_u_/ -> do oll31
+    case face U [!u !u u / !u u u / !u u u]
+        and ulb is /__u/ and ufl is /_u_/ -> do oll32
+    case face U [!u !u u / u u u / !u !u u]
+        and ulb is /__u/ and ufl is /_u_/ -> do oll33
+    case face U [!u !u !u / u u u / u !u u]
+        and ulb is /_u_/ and ubr is /__u/ -> do oll34
+    case face U [u !u !u / !u u u / !u u u]
+        and ubr is /__u/ and ufl is /_u_/ -> do oll35
+    case face U [u !u !u / u u !u / !u u u]
+        and ubr is /__u/ and ufl is /_u_/ -> do oll36
+    case face U [u u !u / u u !u / !u !u u]
+        and ubr is /__u/ and ufl is /_u_/ -> do oll37
+    case face U [!u u u / u u !u / u !u !u]
+        and ulb is /__u/ and urf is /_u_/ -> do oll38
+    case face U [!u !u u / u u u / u !u !u]
+        and ulb is /__u/ and urf is /_u_/ -> do oll39
+    case face U [u !u !u / u u u / !u !u u]
+        and ubr is /_u_/ and ufl is /__u/ -> do oll40
+    case face U [!u u !u / u u !u / u !u u]
+        and ulb is /__u/ and ubr is /_u_/ -> do oll41
+    case face U [u !u u / u u !u / !u u !u]
+        and ufl is /_u_/ and urf is /__u/ -> do oll42
+    case face U [u !u !u / u u !u / u u !u]
+        and ubr is /__u/ and urf is /_u_/ -> do oll43
+    case face U [!u !u u / !u u u / !u u u]
+        and ulb is /_u_/ and ufl is /__u/ -> do oll44
+    case face U [!u !u u / u u u / !u !u u]
+        and ulb is /_u_/ and ufl is /__u/ -> do oll45
+    case face U [u u !u / !u u !u / u u !u]
+        and ubr is /__u/ and urf is /_u_/ -> do oll46
+    case face U [!u u !u / !u u u / !u !u !u]
+        and ulb is /__u/ and ubr is /__u/ and ufl is /_u_/ and urf is /_u_/ -> do oll47
+    case face U [!u u !u / u u !u / !u !u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll48
+    case face U [!u u !u / !u u u / !u !u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll49
+    case face U [!u !u !u / !u u u / !u u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll50
+    case face U [!u !u !u / u u u / !u !u !u]
+        and ulb is /_u_/ and ubr is /_u_/ and ufl is /__u/ and urf is /__u/ -> do oll51
+    case face U [!u u !u / !u u !u / !u u !u]
+        and ulb is /__u/ and ubr is /__u/ and ufl is /_u_/ and urf is /_u_/ -> do oll52
+    case face U [!u !u !u / !u u u / !u u !u]
+        and ulb is /_u_/ and ubr is /__u/ and ufl is /__u/ and urf is /_u_/ -> do oll53
+    case face U [!u u !u / !u u u / !u !u !u]
+        and ulb is /_u_/ and ubr is /__u/ and ufl is /__u/ and urf is /_u_/ -> do oll54
+    case face U [!u u !u / !u u !u / !u u !u]
+        and ulb is /_u_/ and ubr is /__u/ and ufl is /__u/ and urf is /_u_/ -> do oll55
+    case face U [!u !u !u / u u u / !u !u !u]
+        and ulb is /_u_/ and ubr is /__u/ and ufl is /__u/ and urf is /_u_/ -> do oll56
+    case face U [u !u u / u u u / u !u u] -> do oll57
+  }
+}
+
+# Two looks, ten sequences: the edges, then the corners.
+algo orient2 "OLL in two looks" goal face U [u u u / u u u / u u u] {
+
+  # The top edges show a line, an L, or only the center (a dot).
+  algo "Top Cross" goal face U [_ u _ / u u u / _ u _] {
+    using U* {
+      case face U [_ !u _ / u u u / _ !u _]   -> do oll45
+      case face U [_ !u _ / !u u u / _ u _]   -> do oll44
+      case face U [_ !u _ / !u u !u / _ !u _] -> do oll2
+    }
+  }
+
+  do corners
+}

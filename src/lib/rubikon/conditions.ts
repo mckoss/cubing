@@ -11,7 +11,7 @@
 // in a raw permutation) change nothing but the frame.
 
 import { Permutation } from '../cube/permutation';
-import { permutationOf } from '../cube/moves';
+import { perm, permutationOf } from '../cube/moves';
 import {
 	CORNERS,
 	EDGES,
@@ -70,6 +70,41 @@ function spellFrom(loc: Location, face: string): Location {
 		name = rotateName(name);
 	}
 	throw new Error(`${loc} has no ${face} sticker`);
+}
+
+// The 24 ways of holding the cube, by where each puts the centers.
+const HOLDS: ReadonlyMap<string, Permutation> = ((): Map<string, Permutation> => {
+	const holds = new Map<string, Permutation>();
+	const add = (p: Permutation): void => {
+		const key = centersKey(p);
+		if (!holds.has(key)) {
+			holds.set(key, p);
+			for (const turn of ['x', 'y'] as const) {
+				add(p.compose(perm(turn)));
+			}
+		}
+	};
+	add(Permutation.identity());
+	return holds;
+})();
+
+// Where a permutation puts each center.
+function centersKey(p: Permutation): string {
+	return FACE_LETTERS.map((face) => p.apply(face)).join('');
+}
+
+// A cube state as it reads relative to its centers.  Slice turns move the
+// centers, so the same cube can be written two ways: with the centers moved,
+// or with every other piece moved the other way.  This is the second, with
+// the centers home: each piece is named by the centers its colors match.
+// So M reads as L' R, and a cube that is solved but for how its centers sit
+// reads as ().
+export function relativeToCenters(state: Permutation): Permutation {
+	const hold = HOLDS.get(centersKey(state));
+	if (hold === undefined) {
+		throw new Error(`The centers aren't a way of holding the cube: ${state.toString()}`);
+	}
+	return hold.isIdentity() ? state : hold.inverse().compose(state);
 }
 
 // Whether a cube is solved however it's held (what solved(cube) asks):
@@ -464,8 +499,8 @@ class Evaluator {
 
 	// `==`: same place and facing, same pattern (a cubie with its
 	// orientation; with /r, the same up to rotation), same Bool, or same
-	// permutation (moves compare as the permutation they make).  Values of
-	// different kinds are an error.
+	// permutation (moves compare as the permutation they make, read relative
+	// to the centers).  Values of different kinds are an error.
 	private equals(a: Value, b: Value, loc: Loc): boolean {
 		if (a.kind === 'location' && b.kind === 'location') {
 			return a.name === b.name;
@@ -476,7 +511,9 @@ class Evaluator {
 		const pa = asPermutation(a);
 		const pb = asPermutation(b);
 		if (pa !== undefined && pb !== undefined) {
-			return pa.equals(pb);
+			// As the cube reads: relative to the centers (so sequences with
+			// slice or wide turns compare by what they do to the colors).
+			return relativeToCenters(pa).equals(relativeToCenters(pb));
 		}
 		if (a.kind === 'pattern' && b.kind === 'pattern') {
 			if (a.anyRotation !== b.anyRotation || a.cells.length !== b.cells.length) {

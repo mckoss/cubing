@@ -1,0 +1,206 @@
+# f2l.rbk — the first two layers, the way CFOP solves them: the cross,
+# then four corner and edge pairs (F2L).
+#
+# A module: its algos are steps for a method to call, e.g.
+#   import f2l            # then do f2l.cross, do f2l.pairs
+#
+# In brief (the bottom color stays down throughout):
+#   1. Cross.  Solve the four bottom edges, each lined up with the center
+#      beside it.
+#   2. Pairs.  Each bottom corner belongs with the middle layer edge above
+#      it.  Rather than solve the corners and then the edges (as the Basic
+#      solution does), bring each corner and its edge together on top and
+#      put both away at once.  With both pieces on top or in their own
+#      slot there are 41 cases, each with a known sequence that works on
+#      the front right slot.  So: turn the cube until a pair shows one of
+#      the cases at the front right, and do its sequence; four times.
+#
+# A speedcuber plans the whole cross while inspecting the cube (it never
+# takes more than 8 turns), learns the cases from other angles to avoid
+# turning the cube, and looks ahead to pick the next pair.  This file
+# follows fixed rules instead (nothing is planned ahead), so it takes more
+# turns than a person would.
+#
+# Sources and checks: METHODS.md.  The 41 sequences are rewritten to show
+# their structure (w<p> is w p w', sexy is R U R' U', sledgehammer is
+# R' F R F'; Rw is a wide turn: R and the slice next to it), and each is
+# checked on the engine to solve its case and keep the rest of the first
+# two layers.
+from cfop import sexy, sledgehammer
+
+# --- The cross ---
+
+# Each bottom edge in turn (each y), by where it is: the place is spelled
+# from the face its bottom color is on (ru: at the top right, bottom color
+# facing right).  Each sequence is the shortest that leaves the other
+# bottom edges alone.
+algo cross "Cross: the four bottom edges" goal solved(df dr db dl) {
+  each y {
+    if not solved(df) {
+      match {
+        # On top, its bottom color up: turn it over the front, and down.
+        case uf is /df/ -> do F2
+        case ur is /df/ -> do U F2
+        case ul is /df/ -> do U' F2
+        case ub is /df/ -> do U2 F2
+        # On top, its bottom color on a side.
+        case ru is /df/ -> do R'<F>
+        case lu is /df/ -> do L<F'>
+        case fu is /df/ -> do U' R'<F>
+        case bu is /df/ -> do U R'<F>
+        # In the middle layer: one turn if it is beside the front, else move
+        # the bottom out of the way (D) or go round by the top.
+        case rf is /df/ -> do F
+        case lf is /df/ -> do F'
+        case rb is /df/ -> do R2<F>
+        case lb is /df/ -> do L2<F'>
+        case fr is /df/ -> do D<R'>
+        case fl is /df/ -> do D'<L>
+        case br is /df/ -> do D<R>
+        case bl is /df/ -> do D'<L'>
+        # In place, but flipped.
+        case fd is /df/ -> do D'<L'> F'
+        # In another bottom place (not yet that place's own edge).
+        case dr is /df/ -> do R2 U F2
+        case dl is /df/ -> do L2 U' F2
+        case db is /df/ -> do B2 U2 F2
+        case rd is /df/ -> do R F
+        case ld is /df/ -> do L' F'
+        case bd is /df/ -> do D<L'> F'
+      }
+    }
+  }
+}
+
+# --- The pairs ---
+
+# The 41 cases: the pair for the front right slot (the corner dfr and the
+# edge fr), with each piece on top or in that slot.
+
+# The pair is made, or one turn from made: just put it in.
+let pair1 = sexy'
+let pair2 = sledgehammer'
+let pair3 = F'<U'>
+let pair4 = R<U>
+
+# Both on top, the corner's bottom color facing a side.
+let pair5  = U' R<U> U2 R<U'>
+let pair6  = U' Rw U' R'<U> U Rw'
+let pair7  = (U' R<U2>)2
+let pair8  = y'<R'<U2> U R'<U2>>
+let pair9  = U' R<U'> U F'<U'>
+let pair10 = U' R<U> U R<U>
+let pair11 = U' R<U2> U F'<U'>
+let pair12 = R<U'> sexy' U2 R<U'>
+let pair13 = y'<U R' sexy' U' R>
+let pair14 = U' R<U'> U R<U>
+let pair15 = R<U> U2 R<U'> sexy'
+let pair16 = R<U'> U2 F'<U'>
+
+# Both on top, the corner's bottom color facing up.
+let pair17 = R<U2> U' R<U>
+let pair18 = y'<R'<U2 sexy>>
+let pair19 = U R<U2> sexy'
+let pair20 = U' R U' R2 F<R> R<U'>
+let pair21 = U R<U> sexy'
+let pair22 = Rw<U'> U2 Rw<U>
+let pair23 = sexy' U' R<U'> sexy'
+let pair24 = U' R U R2 F<R> R<U'>
+
+# The corner is in the slot, the edge on top.
+let pair25 = U' sledgehammer R<U>
+let pair26 = sexy' sledgehammer'
+let pair27 = R<U'> sexy'
+let pair28 = sexy sledgehammer'
+let pair29 = sledgehammer sexy'
+let pair30 = sexy R<U>
+
+# The edge is in the slot, the corner on top.
+let pair31 = U' sledgehammer R<U'>
+let pair32 = (sexy')3
+let pair33 = U' R<U'> U2 R<U'>
+let pair34 = U R<U> U2 R<U>
+let pair35 = U' R<U> U F'<U'>
+let pair36 = U F'<U'> U' R<U>
+
+# Both are in the slot, but not solved.
+let pair37 = R2 U2 F<R2> U2 R' U R'
+let pair38 = R<U'> U' R<U> U2 R<U'>
+let pair39 = R<U'> U R<U2> sexy'
+let pair40 = Rw<U'> U2 Rw<U> R<U>
+let pair41 = R<U'> Rw<U'> U2 Rw<U>
+
+# Lift the front right pair's pieces out of the other slots.  Lifting a
+# slot's pieces to the top drops a top corner and a top edge into it:
+# first turn the top so that neither is one of the pair's.
+algo free "Free a pair stuck in other slots" {
+  if dlf is /dfr/r or fl is /fr/r {
+    using U* { case not (ufl is /dfr/r or ub is /fr/r) -> do L' U' L }
+  }
+  if dbl is /dfr/r or bl is /fr/r {
+    using U* { case not (ulb is /dfr/r or uf is /fr/r) -> do L U L' }
+  }
+  if drb is /dfr/r or br is /fr/r {
+    using U* { case not (ubr is /dfr/r or uf is /fr/r) -> do R' U' R }
+  }
+}
+
+# Turn the cube (and, if need be, the top) until some pair shows one of
+# the 41 cases at the front right, and solve it.  Each case says where the
+# corner is and where the edge is, spelled from the face the corner's
+# bottom color, or the edge's front color, is on.  If no pair shows a case,
+# every unsolved pair has a piece in another slot: free one, and look again.
+algo pairs "F2L: the four corner and edge pairs" goal solved(fr fl br bl dfr dlf dbl drb) {
+  until goal max 8 {
+    using U* y* {
+      case fur is /dfr/ and ur is /fr/ -> do pair1
+      case rfu is /dfr/ and fu is /fr/ -> do pair2
+      case fur is /dfr/ and lu is /fr/ -> do pair3
+      case rfu is /dfr/ and ub is /fr/ -> do pair4
+
+      case fur is /dfr/ and ub is /fr/ -> do pair5
+      case rfu is /dfr/ and lu is /fr/ -> do pair6
+      case fur is /dfr/ and ul is /fr/ -> do pair7
+      case flu is /dfr/ and ru is /fr/ -> do pair8
+      case fur is /dfr/ and bu is /fr/ -> do pair9
+      case rfu is /dfr/ and ul is /fr/ -> do pair10
+      case fur is /dfr/ and ru is /fr/ -> do pair11
+      case rfu is /dfr/ and uf is /fr/ -> do pair12
+      case fur is /dfr/ and fu is /fr/ -> do pair13
+      case rfu is /dfr/ and ur is /fr/ -> do pair14
+      case fur is /dfr/ and uf is /fr/ -> do pair15
+      case rfu is /dfr/ and ru is /fr/ -> do pair16
+
+      case urf is /dfr/ and ur is /fr/ -> do pair17
+      case urf is /dfr/ and fu is /fr/ -> do pair18
+      case urf is /dfr/ and ub is /fr/ -> do pair19
+      case urf is /dfr/ and lu is /fr/ -> do pair20
+      case ufl is /dfr/ and ub is /fr/ -> do pair21
+      case urf is /dfr/ and bu is /fr/ -> do pair22
+      case urf is /dfr/ and uf is /fr/ -> do pair23
+      case urf is /dfr/ and ru is /fr/ -> do pair24
+
+      case dfr is /dfr/ and ur is /fr/ -> do pair25
+      case dfr is /dfr/ and fu is /fr/ -> do pair26
+      case frd is /dfr/ and ur is /fr/ -> do pair27
+      case rdf is /dfr/ and fu is /fr/ -> do pair28
+      case frd is /dfr/ and fu is /fr/ -> do pair29
+      case rdf is /dfr/ and ur is /fr/ -> do pair30
+
+      case urf is /dfr/ and rf is /fr/ -> do pair31
+      case urf is /dfr/ and fr is /fr/ -> do pair32
+      case fur is /dfr/ and fr is /fr/ -> do pair33
+      case rfu is /dfr/ and fr is /fr/ -> do pair34
+      case fur is /dfr/ and rf is /fr/ -> do pair35
+      case rfu is /dfr/ and rf is /fr/ -> do pair36
+
+      case dfr is /dfr/ and rf is /fr/ -> do pair37
+      case frd is /dfr/ and fr is /fr/ -> do pair38
+      case rdf is /dfr/ and fr is /fr/ -> do pair39
+      case frd is /dfr/ and rf is /fr/ -> do pair40
+      case rdf is /dfr/ and rf is /fr/ -> do pair41
+    } else using y* {
+      case not solved(fr dfr) -> do free
+    }
+  }
+}
