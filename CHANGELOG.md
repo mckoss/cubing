@@ -8,6 +8,13 @@ minor version for new features, and the patch for fixes.
 The Rubikon language has a version and a change log of its own, at the
 end of [its specification](rubikon.md#14-versions-and-change-log).
 
+## 3.7.1 (2026-12-08)
+
+- Links to Wikipedia for the methods' history and the people behind them:
+  on the simulator's page (the layer-by-layer method, David Singmaster,
+  CFOP, Jessica Fridrich, Gilles Roux, and Speedcubing, which covers Roux
+  and ZZ), and in METHODS.md, with who made each method and when.
+
 ## 3.7.0 (2026-12-08)
 
 - The simulator's Solve offers the speedcubing methods too: CFOP, CFOP

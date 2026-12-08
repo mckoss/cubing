@@ -110,6 +110,20 @@ for (const [solver, stages] of SPEED_METHODS) {
 	});
 }
 
+test("links to Wikipedia for the methods' history", async ({ page }) => {
+	await open(page);
+	for (const article of [
+		'Layer_by_Layer',
+		'David_Singmaster',
+		'CFOP_method',
+		'Jessica_Fridrich',
+		'Gilles_Roux',
+		'Speedcubing'
+	]) {
+		await expect(page.locator(`a[href="https://en.wikipedia.org/wiki/${article}"]`)).toHaveCount(1);
+	}
+});
+
 test('the Solve list has the six methods', async ({ page }) => {
 	await open(page);
 	await expect(page.getByLabel('Solver').locator('option')).toHaveText([

@@ -51,6 +51,27 @@ the same moves, stage by stage).
 
 Next: Petrus, if rules that plan nothing ahead can build its blocks.
 
+## Who made them, and where to read their history
+
+Wikipedia has an article on CFOP and on the layer-by-layer method. Roux
+and ZZ have none of their own: it covers them in its Speedcubing article
+(its "Roux method" page leads there), and has a biography of Gilles Roux.
+As with the figures below, this is from the summaries a web search gave of
+these pages in December 2026; the pages could not be opened from where
+this was written.
+
+| Method                                | Who, and when                                                                                                                                                                                                                                   | Wikipedia                                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Singmaster's solution                 | David Singmaster, in _Notes on Rubik's "Magic Cube"_: first self-published in 1979, enlarged in a fifth edition in August 1980, and published by Enslow in 1981 (the US edition, which the simulator's solution was taken from).                | [David Singmaster](https://en.wikipedia.org/wiki/David_Singmaster)                                                           |
+| Basic Modern Solution, layer by layer | The approach Singmaster's book pioneered, as beginners learn it now.                                                                                                                                                                            | [Layer-by-layer method](https://en.wikipedia.org/wiki/Layer_by_Layer)                                                        |
+| CFOP                                  | Several cubers in the early 1980s: Singmaster's layers, Guus Razoux Schultz's first two layers, and Jessica Fridrich's last layer in two steps (OLL, PLL). Fridrich published it on the web in 1997, and it is also called the Fridrich method. | [CFOP method](https://en.wikipedia.org/wiki/CFOP_method), [Jessica Fridrich](https://en.wikipedia.org/wiki/Jessica_Fridrich) |
+| Roux                                  | Gilles Roux, a French speedcuber.                                                                                                                                                                                                               | [Gilles Roux](https://en.wikipedia.org/wiki/Gilles_Roux), [Speedcubing](https://en.wikipedia.org/wiki/Speedcubing)           |
+| ZZ                                    | Zbigniew Zborowski, who proposed it in 2006; the method is named for him.                                                                                                                                                                       | [Speedcubing](https://en.wikipedia.org/wiki/Speedcubing)                                                                     |
+
+Wikipedia's articles disagree on two dates: Singmaster's solution is given
+as 1980 or 1981 (two editions of the book), and Fridrich's web site as
+1996 or 1997.
+
 ## Which methods, and how widely used
 
 **These figures are approximate.** They come from the summaries a web
@@ -334,6 +355,10 @@ above):
 - https://speedcubing.org/blogs/news/what-is-the-most-common-speedcubing-method
 - https://en.wikipedia.org/wiki/Speedcubing and
   https://en.wikipedia.org/wiki/CFOP_method
+- https://en.wikipedia.org/wiki/Layer_by_Layer,
+  https://en.wikipedia.org/wiki/David_Singmaster,
+  https://en.wikipedia.org/wiki/Jessica_Fridrich, and
+  https://en.wikipedia.org/wiki/Gilles_Roux (who made each method)
 - https://www.speedsolving.com/wiki/index.php/ZB_Method
 - https://ruwix.com/blog/rubiks-cube-world-record-2_51-xuanyi-geng/
 
