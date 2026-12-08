@@ -338,6 +338,13 @@
 		whole cube only to flip it over, not to bring each piece to the front. The simulator also keeps
 		track of the centers, so slice moves (M, E, S) can be solved too.
 	</p>
+	<p>
+		The Solve list also has the methods speedcubers use, written the same way: CFOP (and the form of
+		it beginners learn, with a four-look last layer), Roux, and ZZ. They take about half as many
+		turns.
+		<a href="https://github.com/mckoss/cubing/blob/main/METHODS.md">METHODS.md</a> describes each one,
+		step by step.
+	</p>
 </section>
 
 <footer>

@@ -196,21 +196,26 @@ describe('the solvers make the moves the TypeScript solvers recorded', () => {
 	});
 });
 
-describe.each(SOLVERS.map((s) => s.name))('%s conforms to the TypeScript solver', (solver) => {
-	it('makes the same moves, stage by stage, on 500 scrambles', () => {
-		const expected = (hashes as Record<string, string[]>)[solver] ?? [];
-		expect(expected.length).toBe(500);
-		const rand = random(2026);
-		const differences: string[] = [];
-		for (let i = 0; i < 500; i++) {
-			const start = scramble(rand);
-			const now = shownByStage(solve(solver, start));
-			const text = stagesText(now);
-			if (shortHash(text) !== expected[i]) {
-				differences.push(`scramble ${i} (${start}):\n${text}`);
+// The two solvers that were TypeScript (the speedcubing methods never
+// were).
+describe.each(['Singmaster', 'Basic Modern Solution'])(
+	'%s conforms to the TypeScript solver',
+	(solver) => {
+		it('makes the same moves, stage by stage, on 500 scrambles', () => {
+			const expected = (hashes as Record<string, string[]>)[solver] ?? [];
+			expect(expected.length).toBe(500);
+			const rand = random(2026);
+			const differences: string[] = [];
+			for (let i = 0; i < 500; i++) {
+				const start = scramble(rand);
+				const now = shownByStage(solve(solver, start));
+				const text = stagesText(now);
+				if (shortHash(text) !== expected[i]) {
+					differences.push(`scramble ${i} (${start}):\n${text}`);
+				}
+				expect(applyMoves(start, allMoves(now)).toString()).toBe('()');
 			}
-			expect(applyMoves(start, allMoves(now)).toString()).toBe('()');
-		}
-		expect(differences.slice(0, 3).join('\n'), `${differences.length} differences`).toBe('');
-	}, 60_000);
-});
+			expect(differences.slice(0, 3).join('\n'), `${differences.length} differences`).toBe('');
+		}, 60_000);
+	}
+);

@@ -234,10 +234,13 @@ on a cube that stays put. Slice turns in a scramble are still undone
 first (Place Centers, kept in TypeScript beside the programs), so the cube
 ends held as it began.
 
-Not done: the speedcubing methods aren't offered on the simulator's page
-(they are in the playground), and the page's method section isn't
-generated from `basic.rbk` (open question 8); its sequences are checked
-against the program's (`moves.spec.ts`).
+Done (3.7): Solve also offers the speedcubing methods (`cfop4look`,
+`cfopFull`, `roux`, `zz`), run the same way. Each ends with the cube held
+as it began (`solvers.spec.ts`).
+
+Not done: the page's method section describes only the Basic Modern
+Solution, and isn't generated from `basic.rbk` (open question 8); its
+sequences are checked against the program's (`moves.spec.ts`).
 
 ### 10. Singmaster
 

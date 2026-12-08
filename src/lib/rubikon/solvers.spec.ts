@@ -6,7 +6,7 @@ import { SOLVERS } from './solvers';
 import { SOLVER_NAMES } from './solver-names';
 import { ProgramError } from './playground';
 import { Permutation } from '../cube/permutation';
-import { alg, applyMoves, MOVE_NAMES, permutationOf, type Move } from '../cube/moves';
+import { alg, applyMoves, FACES, MOVE_NAMES, permutationOf, type Move } from '../cube/moves';
 import { MoveList } from '../cube/move-list';
 import type { MoveName, Turns } from '../cube/types';
 
@@ -33,9 +33,38 @@ function solve(solver: string, start: Permutation): MoveList {
 }
 
 describe('the solvers', () => {
-	it('are the ones the page lists: Singmaster and the Basic Modern Solution', () => {
-		expect(SOLVERS.map((s) => s.name)).toEqual(['Singmaster', 'Basic Modern Solution']);
+	it('are the ones the page lists: the two it always had, then the speedcubing methods', () => {
+		expect(SOLVERS.map((s) => s.name)).toEqual([
+			'Singmaster',
+			'Basic Modern Solution',
+			'CFOP (four-look last layer)',
+			'CFOP',
+			'Roux',
+			'ZZ'
+		]);
 		expect(SOLVERS.map((s) => s.name)).toEqual([...SOLVER_NAMES]);
+	});
+
+	it("are named as their programs' main algos are, where the history shows it", () => {
+		const start = permutationOf(alg("R U F' L2 D B' R2 U'"));
+		for (const name of ['CFOP (four-look last layer)', 'CFOP', 'Roux', 'ZZ']) {
+			expect(solve(name, start).blocks[1]?.name).toBe(name);
+		}
+	});
+
+	it('end with the cube held as it began, the speedcubing methods too', () => {
+		// Face turns only: nothing for Place Centers to do, so this is the
+		// programs' own doing (Roux turns the middle slice, and the
+		// last-layer sequences turn slices and two layers at once).
+		const rand = random(5);
+		for (const { name } of SOLVERS) {
+			for (let i = 0; i < 100; i++) {
+				const start = permutationOf(randomMoves(rand, FACES, 30));
+				const list = solve(name, start);
+				expect(list.blocks.map((b) => b.name)).not.toContain('Place Centers');
+				expect(applyMoves(start, list.moves).isIdentity(), `${name}, scramble ${i}`).toBe(true);
+			}
+		}
 	});
 
 	it('solve scrambles with slices and whole cube turns, ending as first held', () => {

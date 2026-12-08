@@ -8,6 +8,13 @@ minor version for new features, and the patch for fixes.
 The Rubikon language has a version and a change log of its own, at the
 end of [its specification](rubikon.md#14-versions-and-change-log).
 
+## 3.7.0 (2026-12-08)
+
+- The simulator's Solve offers the speedcubing methods too: CFOP, CFOP
+  with a four-look last layer, Roux, and ZZ, beside Singmaster and the
+  Basic Modern Solution. They are the same Rubikon programs Cube Racing
+  races, and each leaves the cube held as it began.
+
 ## 3.6.1 (2026-12-08)
 
 - The Rubikon language has a version of its own, now 2.3.0, and a change

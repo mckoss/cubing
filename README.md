@@ -20,7 +20,7 @@ with a new Svelte UI.
 
 ## Solvers
 
-Both solvers are programs in Rubikon ([rubikon.md](rubikon.md)), a small
+The solvers are programs in Rubikon ([rubikon.md](rubikon.md)), a small
 language for writing down cube methods, run by
 [src/lib/rubikon/solvers.ts](src/lib/rubikon/solvers.ts). Each step is a few
 rules, as in the 2003 code: turn a layer until a piece reaches one of a few
@@ -35,8 +35,12 @@ changed, and raced in the [playground](https://mckoss.com/cubing/playground).
 - **Basic Modern Solution** ([basic.rbk](rubikon/basic.rbk)): the simple
   layer-by-layer solution most people learn today, from Mike's handwritten notes
   ([src/lib/assets/basic-solution.png](src/lib/assets/basic-solution.png)).
+- **CFOP**, **CFOP (four-look last layer)**, **Roux**, and **ZZ**
+  ([cfopFull.rbk](rubikon/cfopFull.rbk), [cfop4look.rbk](rubikon/cfop4look.rbk),
+  [roux.rbk](rubikon/roux.rbk), [zz.rbk](rubikon/zz.rbk)): the methods
+  speedcubers use, described step by step in [METHODS.md](METHODS.md).
 
-Until version 3.6 both were TypeScript (the Singmaster one ported from the
+Until version 3.6 the first two were TypeScript (the Singmaster one ported from the
 2003 JavaScript). Recordings of what those made are the tests' reference
 ([conformance.spec.ts](src/lib/rubikon/conformance.spec.ts)).
 
