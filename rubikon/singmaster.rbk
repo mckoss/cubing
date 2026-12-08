@@ -21,8 +21,9 @@
 # action needs its turns other than first (a conjugate, t<F>, to put the
 # layer back), `as t` names them.
 #
-# It makes the moves the simulator's TypeScript solver makes, which are the
-# 2003 program's (conformance.spec.ts compares the two, stage by stage).
+# It makes the 2003 program's moves, as they turn the cube as it's shown
+# (conformance.spec.ts compares them, stage by stage, with solutions the
+# 2003 program recorded).
 
 algo main "David Singmaster's solution (1981)" goal solved(cube) {
 

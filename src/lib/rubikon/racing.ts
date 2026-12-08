@@ -1,6 +1,6 @@
-// Cube Racing: a solver (a Rubikon program's `algo main`, or one of the
-// simulator's TypeScript solvers) run on the same 500 random scrambles,
-// with the moves it takes counted as the move history counts them.
+// Cube Racing: a Rubikon program's `algo main` run on the same 500 random
+// scrambles, with the moves it takes counted as the move history counts
+// them.
 //
 // Everything here is pure: the page runs a race in a Web Worker
 // (racing.worker.ts, started by races.ts), and benchmarks.spec.ts runs the
@@ -9,7 +9,6 @@
 import { Permutation } from '../cube/permutation';
 import { applyMoves, randomScramble, type Move } from '../cube/moves';
 import { MoveList, countTurns } from '../cube/move-list';
-import { SOLVERS } from '../cube/solvers';
 import { isSolved } from './conditions';
 import { RunRecorder } from './record';
 import { evaluateProgram, runProgram, ProgramError } from './playground';
@@ -64,23 +63,15 @@ export function raceScrambles(seed: number, count = RACE_COUNT): Move[][] {
 	return Array.from({ length: count }, (_, i) => raceScramble(seed, i));
 }
 
-// The TypeScript solvers, by id, as they're named in a race.
-export const TYPESCRIPT_SOLVERS = {
-	basic: { name: 'Basic Modern Solution (TypeScript)', solver: 'Basic Modern Solution' },
-	singmaster: { name: 'Singmaster (TypeScript)', solver: 'Singmaster' }
-} as const;
-
-export type TypeScriptSolverId = keyof typeof TYPESCRIPT_SOLVERS;
-
-export function isTypeScriptSolverId(id: string): id is TypeScriptSolverId {
-	return Object.hasOwn(TYPESCRIPT_SOLVERS, id);
-}
-
 // What races: a Rubikon program (by name, with the library's programs it
-// may import, by name), or a TypeScript solver.
-export type Racer =
-	| { kind: 'rubikon'; name: string; source: string; modules: Record<string, string> }
-	| { kind: 'typescript'; id: TypeScriptSolverId };
+// may import, by name).  (The kind is kept from when the simulator's
+// TypeScript solvers raced too; it is stored with every result.)
+export interface Racer {
+	kind: 'rubikon';
+	name: string;
+	source: string;
+	modules: Record<string, string>;
+}
 
 // One cube's solve: its moves (face turns; a half turn counts once, whole
 // cube turns don't count) and quarter turns, and why it wasn't solved, if
@@ -116,13 +107,12 @@ export interface RaceStats {
 
 // A race's result, as the page shows and keeps it.
 export interface RaceResult {
-	// The program's name, or the TypeScript solver's.
+	// The program's name.
 	name: string;
 	kind: Racer['kind'];
-	// For a program, a short hash of its source and the modules it imports
-	// (so results before and after an edit can be told apart); null for a
-	// TypeScript solver.
-	hash: string | null;
+	// A short hash of the program's source and the modules it imports (so
+	// results before and after an edit can be told apart).
+	hash: string;
 	seed: number;
 	generator: number;
 	stats: RaceStats;
@@ -166,33 +156,14 @@ function finish(start: Permutation, moveList: MoveList, failure: string | null):
 	return { moves: faceTurns, quarterTurns, failure };
 }
 
-// Get a racer ready: a program is evaluated once (a ProgramError if it
+// Get a racer ready: the program is evaluated once (a ProgramError if it
 // can't be, or has no algo main).  Returns how to solve a cube, and the
 // racer's name and hash.
 export function prepareRacer(racer: Racer): {
 	name: string;
-	hash: string | null;
+	hash: string;
 	solve: SolveCube;
 } {
-	if (racer.kind === 'typescript') {
-		const { name, solver: solverName } = TYPESCRIPT_SOLVERS[racer.id];
-		const solver = SOLVERS.find((s) => s.name === solverName);
-		if (solver === undefined) throw new Error(`No solver named ${solverName}`);
-		return {
-			name,
-			hash: null,
-			solve: (start): CubeResult => {
-				const moveList = new MoveList();
-				let failure: string | null = null;
-				try {
-					solver.solve(start, moveList);
-				} catch (e) {
-					failure = describeError(e);
-				}
-				return finish(start, moveList, failure);
-			}
-		};
-	}
 	// Imports come from the modules given, as the page's library gives them.
 	const findModule = (name: string): string | undefined =>
 		Object.hasOwn(racer.modules, name) ? racer.modules[name] : undefined;

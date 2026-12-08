@@ -5,9 +5,12 @@ How we get from the design in [LANGUAGE.md](LANGUAGE.md) to running
 ends with tests passing, so work can stop at any of them and still be
 useful.
 
-The TypeScript solvers (`src/lib/cube/beginner.ts`, `singmaster.ts`) stay.
-They're the benchmarks: a Rubikon method must solve every scramble they
-solve, and we compare move counts. Their golden test is unchanged.
+The TypeScript solvers (`src/lib/cube/beginner.ts`, `singmaster.ts`) were
+the benchmarks: a Rubikon method had to solve every scramble they solved,
+making the same moves. Both programs do, so in 3.6 the TypeScript solvers
+were removed and the simulator's Solve runs `basic.rbk` and
+`singmaster.rbk` (see milestone 9). Recordings of what the TypeScript made
+stay, as the tests' reference.
 
 ## Decisions
 
@@ -210,8 +213,31 @@ in slices).
 
 ### 9. On the page
 
-The page offers each `.rbk` file with a `main` as a method; the history
-groups moves by algo, with descriptions.
+Done (3.6): the simulator's Solve runs `singmaster.rbk` and `basic.rbk`
+(`src/lib/rubikon/solvers.ts`), the two methods it always offered; the
+history groups moves by algo, with descriptions. The TypeScript solvers
+they replace are removed, and with them the TypeScript racers in Cube
+Racing.
+
+`conformance.spec.ts` now compares the programs with recordings instead of
+running the TypeScript beside them: the 2003 program's own solutions of 45
+scrambles (`singmaster-2003.json`), both TypeScript solvers' histories for
+60 scrambles each, a third of them with slice and whole cube turns
+(`solvers-golden.json`), and a hash of each solver's moves, stage by
+stage, on 500 scrambles (`conformance-500.json`, made in 3.5 while both
+still ran).
+
+What changed for someone watching: a program turns the whole cube only
+where it says `show(…)` (Singmaster turns it over and back). The `y` turns
+that brought each piece to the front are virtual, so the same faces turn
+on a cube that stays put. Slice turns in a scramble are still undone
+first (Place Centers, kept in TypeScript beside the programs), so the cube
+ends held as it began.
+
+Not done: the speedcubing methods aren't offered on the simulator's page
+(they are in the playground), and the page's method section isn't
+generated from `basic.rbk` (open question 8); its sequences are checked
+against the program's (`moves.spec.ts`).
 
 ### 10. Singmaster
 

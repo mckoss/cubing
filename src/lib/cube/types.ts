@@ -97,13 +97,9 @@ export interface Move {
 // One move written in standard notation, e.g. "R", "U2", or "F'".
 export type MoveToken = `${MoveName}${'' | '2' | "'"}`;
 
-// In a solver's rule, "P" undoes the moves made while searching for a case
-// (see singmaster.ts).
-export type UndoToken = 'P';
-
 // Checks, at compile time, that a string literal is a sequence of tokens
-// (moves in standard notation, or also "P" for rules) separated by spaces,
-// e.g. "R U R' U'"; two spaces may separate groups.  It is the literal
+// (moves in standard notation) separated by spaces, e.g. "R U R' U'"; two
+// spaces may separate groups.  It is the literal
 // itself if it's valid, and otherwise a message naming the bad token,
 // which then shows up in the compiler's error.
 export type ValidAlg<S extends string, Token extends string = MoveToken> = string extends S

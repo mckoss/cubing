@@ -22,14 +22,7 @@
 		type EvaluatedProgram,
 		type LetEntry
 	} from '$lib/rubikon/playground';
-	import {
-		RACE_COUNT,
-		TYPESCRIPT_SOLVERS,
-		isTypeScriptSolverId,
-		raceScramble,
-		type RaceResult,
-		type Racer
-	} from '$lib/rubikon/racing';
+	import { RACE_COUNT, raceScramble, type RaceResult, type Racer } from '$lib/rubikon/racing';
 	import {
 		BUILT_IN_RACES,
 		RaceLog,
@@ -423,9 +416,8 @@
 		return /^\s*algo\s+main\b/m.test(text);
 	}
 
-	// What can race: the program being edited ('open'), the library's other
-	// programs with an algo main ('lib:' and a name), and the TypeScript
-	// solvers ('ts:' and an id).
+	// What can race: the program being edited ('open'), and the library's
+	// other programs with an algo main ('lib:' and a name).
 	const raceOptions = $derived.by((): { value: string; label: string }[] => {
 		const options: { value: string; label: string }[] = [];
 		if (hasMain(source)) {
@@ -442,16 +434,13 @@
 				options.push({ value: `lib:${p.name}`, label: p.name });
 			}
 		}
-		for (const [id, solver] of Object.entries(TYPESCRIPT_SOLVERS)) {
-			options.push({ value: `ts:${id}`, label: solver.name });
-		}
 		return options;
 	});
 	let raceChoice: string | null = $state(null);
 	const raceWhat = $derived(
 		raceOptions.some((o) => o.value === raceChoice)
 			? (raceChoice ?? 'open')
-			: (raceOptions[0]?.value ?? 'ts:basic')
+			: (raceOptions[0]?.value ?? '')
 	);
 	let raceSeed: number | null = $state(1);
 	let racing: RunningRace | null = $state(null);
@@ -480,8 +469,7 @@
 			const saved = library.get(choice.slice(4));
 			return saved && { kind: 'rubikon', name: saved.name, source: saved.source, modules };
 		}
-		const id = choice.slice(3);
-		return isTypeScriptSolverId(id) ? { kind: 'typescript', id } : undefined;
+		return undefined;
 	}
 
 	function startRacing(): void {
@@ -494,7 +482,10 @@
 			return;
 		}
 		const racer = racerFor(raceWhat);
-		if (racer === undefined) return;
+		if (racer === undefined) {
+			raceError = 'Nothing to race: a race runs a program with an algo main.';
+			return;
+		}
 		raceProgress = 0;
 		racing = startRace(
 			{ racer, seed, count: raceCount },
@@ -554,9 +545,7 @@
 		player.reset();
 		player.play(raceScramble(result.seed, index), `Race cube ${index + 1} (seed ${result.seed})`);
 		const loaded = `Loaded cube ${index + 1} of seed ${result.seed}`;
-		if (result.kind === 'typescript') {
-			status = `${loaded}. ${result.name} is one of the simulator's solvers: it runs with Solve on the Rubik's Cube Simulator page, not here.`;
-		} else if (result.name === (name.trim() || 'untitled')) {
+		if (result.name === (name.trim() || 'untitled')) {
 			// Run runs main, as the race did.
 			runChoice = 'main';
 			status = `${loaded}: Run to watch it.`;
@@ -847,9 +836,9 @@
 	<section class="card racing" data-testid="racing">
 		<h2>Cube Racing</h2>
 		<p class="note">
-			A race runs a solver on {raceCount} random scrambles made from a seed (the same seed makes the same
-			cubes), and counts the moves each solve takes, as the move history does. Your results are kept in
-			this browser; the built-in ones come with the site.
+			A race runs a program on {raceCount} random scrambles made from a seed (the same seed makes the
+			same cubes), and counts the moves each solve takes, as the move history does. Your results are kept
+			in this browser; the built-in ones come with the site.
 		</p>
 		<div class="race-bar">
 			<select

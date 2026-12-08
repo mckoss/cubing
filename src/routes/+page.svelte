@@ -4,8 +4,8 @@
 	import { formatMoves, permutationOf } from '$lib/cube/moves';
 	import type { Move, MoveName } from '$lib/cube/types';
 	import { CATALOG, type CatalogEntry } from '$lib/cube/catalog';
-	import { SOLVERS } from '$lib/cube/solvers';
-	import { SEQUENCES } from '$lib/cube/beginner';
+	import { SOLVER_NAMES } from '$lib/rubikon/solver-names';
+	import { SEQUENCES } from '$lib/cube/sequences';
 	import { Player } from '$lib/cube/player.svelte';
 	import CubePlayer from '$lib/components/CubePlayer.svelte';
 	import CurrentPermutation from '$lib/components/CurrentPermutation.svelte';
@@ -14,21 +14,36 @@
 	import CaseDiagram, { type Case } from '$lib/components/CaseDiagram.svelte';
 
 	const player = new Player();
-	let solverName: string = $state(SOLVERS[0]?.name ?? '');
+	let solverName: string = $state(SOLVER_NAMES[0]);
 	let error: string = $state('');
+	// Waiting for the solvers to load (the first time Solve is used).
+	let loading = $state(false);
 
-	function solve(): void {
-		const solver = SOLVERS.find((s) => s.name === solverName);
+	// The solvers are Rubikon programs.  What runs them is loaded here, when
+	// first needed, not with the page: it includes the Rubikon parser.
+	async function solve(): Promise<void> {
+		if (loading) return;
+		error = '';
+		loading = true;
+		let solvers: typeof import('$lib/rubikon/solvers');
+		try {
+			solvers = await import('$lib/rubikon/solvers');
+		} catch (e) {
+			error = `Can't load the solvers: ${e instanceof Error ? e.message : String(e)}`;
+			return;
+		} finally {
+			loading = false;
+		}
+		const solver = solvers.SOLVERS.find((s) => s.name === solverName);
 		if (solver === undefined) {
 			error = `Unknown solver: ${solverName}`;
 			return;
 		}
-		error = '';
 		player.startSolution();
 		try {
 			solver.solve(player.finalPerm(), player.moveList);
 		} catch (e) {
-			error = e instanceof Error ? e.message : String(e);
+			error = solvers.describeError(e);
 		}
 		player.changed();
 	}
@@ -173,12 +188,12 @@
 					>Scramble</button
 				>
 				<div class="solve">
-					<button class="primary" onclick={solve} data-testid="solve">Solve</button>
-					{#if SOLVERS.length > 1}
-						<select bind:value={solverName} aria-label="Solver">
-							{#each SOLVERS as s (s.name)}<option>{s.name}</option>{/each}
-						</select>
-					{/if}
+					<button class="primary" onclick={solve} disabled={loading} data-testid="solve"
+						>Solve</button
+					>
+					<select bind:value={solverName} aria-label="Solver">
+						{#each SOLVER_NAMES as name (name)}<option>{name}</option>{/each}
+					</select>
 				</div>
 			{/snippet}
 		</CubePlayer>
@@ -315,10 +330,13 @@
 	</p>
 	<p>
 		In 2026 the simulator was rebuilt with <a href="https://threejs.org">Three.js</a> and
-		<a href="https://svelte.dev">Svelte</a>, with help from Claude. The permutation code and the
-		Singmaster solver are ported from the 2003 JavaScript and make exactly the same moves, now shown
-		in standard notation. The simulator also keeps track of the centers, so slice moves (M, E, S)
-		can be solved too.
+		<a href="https://svelte.dev">Svelte</a>, with help from Claude. The permutation code is ported
+		from the 2003 JavaScript. Both solutions are now programs in Rubikon, a small language for
+		writing down cube methods (they can be read, changed, and raced in the
+		<a href={resolve('/playground')}>Rubikon Playground</a>). The Singmaster one makes the same
+		turns of the faces as the 2003 solver, checked against solutions it recorded, but it turns the
+		whole cube only to flip it over, not to bring each piece to the front. The simulator also keeps
+		track of the centers, so slice moves (M, E, S) can be solved too.
 	</p>
 </section>
 

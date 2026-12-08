@@ -17,10 +17,10 @@ function memoryStorage(): StorageLike & { data: Map<string, string> } {
 	};
 }
 
-function result(name: string, hash: string | null, date: string): RaceResult {
+function result(name: string, hash: string, date: string): RaceResult {
 	return {
 		name,
-		kind: hash === null ? 'typescript' : 'rubikon',
+		kind: 'rubikon',
 		hash,
 		seed: 1,
 		generator: RACE_GENERATOR,
@@ -59,7 +59,7 @@ describe('the race log', () => {
 
 	it('works without storage, or with storage that refuses', () => {
 		const none = new RaceLog(undefined);
-		none.add(result('x', null, '2026-01-01'));
+		none.add(result('x', 'cccccccc', '2026-01-01'));
 		expect(none.list().length).toBe(1);
 		expect(none.persisted).toBe(false);
 		const refusing: StorageLike = {
@@ -72,7 +72,7 @@ describe('the race log', () => {
 			removeItem: (): void => {}
 		};
 		const log = new RaceLog(refusing);
-		log.add(result('x', null, '2026-01-01'));
+		log.add(result('x', 'cccccccc', '2026-01-01'));
 		expect(log.list().length).toBe(1);
 		expect(log.persisted).toBe(false);
 	});
@@ -81,7 +81,7 @@ describe('the race log', () => {
 		const storage = memoryStorage();
 		storage.setItem(
 			'rubikon.races',
-			JSON.stringify([{ name: 1 }, result('ok', null, '2026-01-01')])
+			JSON.stringify([{ name: 1 }, result('ok', 'cccccccc', '2026-01-01')])
 		);
 		expect(new RaceLog(storage).list().map((r) => r.name)).toEqual(['ok']);
 		storage.setItem('rubikon.races', '{not json');
@@ -139,7 +139,7 @@ describe('the race log', () => {
 	});
 
 	it('drops stored results of the wrong shape', () => {
-		const good = result('ok', null, '2026-01-01');
+		const good = result('ok', 'cccccccc', '2026-01-01');
 		const bad = [
 			{ ...good, date: 'not a date' },
 			{ ...good, stats: { ...good.stats, failures: [{ index: 'x', reason: 'r' }] } },
@@ -159,6 +159,8 @@ describe('the race log', () => {
 		];
 		for (const b of bad) expect(isRaceResult(b)).toBe(false);
 		expect(isRaceResult(good)).toBe(true);
+		// A result of a TypeScript solver, saved before 3.6, is dropped.
+		expect(isRaceResult({ ...good, kind: 'typescript', hash: null })).toBe(false);
 	});
 
 	it('has the built-in benchmarks, marked', () => {
@@ -168,9 +170,7 @@ describe('the race log', () => {
 			'cfop4look',
 			'cfopFull',
 			'roux',
-			'zz',
-			'Basic Modern Solution (TypeScript)',
-			'Singmaster (TypeScript)'
+			'zz'
 		]);
 		expect(BUILT_IN_RACES.every((r) => r.builtIn)).toBe(true);
 		const [first] = BUILT_IN_RACES;

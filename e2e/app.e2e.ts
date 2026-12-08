@@ -67,7 +67,7 @@ test('scramble, then solve with the Singmaster solver', async ({ page }) => {
 	await expect(history(page)).toContainText('Scramble');
 	await expect(page.getByTestId('solved')).toBeHidden();
 	await page.getByTestId('solve').click();
-	await expect(history(page)).toContainText('David Singmaster Solution');
+	await expect(history(page)).toContainText("David Singmaster's solution (1981)");
 	await expect(history(page)).toContainText('Solve U Edges');
 	await expect(page.getByTestId('solved')).toBeVisible({ timeout: SOLVE_TIMEOUT });
 	await expect(permutation(page)).toHaveText('Solved');
@@ -137,7 +137,7 @@ test('step through a solution by move and by algo', async ({ page }) => {
 	await expect(permutation(page)).toHaveText(before);
 
 	// The history shows the solution's moves, all dimmed until played.
-	const solution = history(page).locator('[data-block="David Singmaster Solution"]');
+	const solution = history(page).locator(`[data-block="David Singmaster's solution (1981)"]`);
 	const ahead = solution.locator('.move.ahead');
 	const count = await ahead.count();
 	expect(count).toBeGreaterThan(2);

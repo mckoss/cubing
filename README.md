@@ -20,19 +20,25 @@ with a new Svelte UI.
 
 ## Solvers
 
-Both solvers are table driven, using the rules format of the 2003 code
-(`solveVia` in [src/lib/cube/singmaster.ts](src/lib/cube/singmaster.ts)): turn
-the cube with a "generator" move until a piece reaches one of a few known
-places, then apply the sequence for that place ("P" in a sequence undoes the
-generator moves).
+Both solvers are programs in Rubikon ([rubikon.md](rubikon.md)), a small
+language for writing down cube methods, run by
+[src/lib/rubikon/solvers.ts](src/lib/rubikon/solvers.ts). Each step is a few
+rules, as in the 2003 code: turn a layer until a piece reaches one of a few
+known places, then apply the sequence for that place. They can be read,
+changed, and raced in the [playground](https://mckoss.com/cubing/playground).
 
-- **Singmaster** ([singmaster.ts](src/lib/cube/singmaster.ts)): David
+- **Singmaster** ([singmaster.rbk](rubikon/singmaster.rbk)): David
   Singmaster's layer-by-layer solution from _Notes on Rubik's Magic Cube_
-  (1981), ported from the 2003 JavaScript. It makes exactly the same moves as
-  the 2003 code (tested against its output).
-- **Basic Modern Solution** ([beginner.ts](src/lib/cube/beginner.ts)): the
-  simple layer-by-layer solution most people learn today, from Mike's handwritten notes
+  (1981), as the 2003 JavaScript ran it. It makes the same turns of the faces
+  as the 2003 code (tested against its recorded output); the cube is turned
+  over and back, but no longer turned round to bring each piece to the front.
+- **Basic Modern Solution** ([basic.rbk](rubikon/basic.rbk)): the simple
+  layer-by-layer solution most people learn today, from Mike's handwritten notes
   ([src/lib/assets/basic-solution.png](src/lib/assets/basic-solution.png)).
+
+Until version 3.6 both were TypeScript (the Singmaster one ported from the
+2003 JavaScript). Recordings of what those made are the tests' reference
+([conformance.spec.ts](src/lib/rubikon/conformance.spec.ts)).
 
 ## Development
 
@@ -69,8 +75,8 @@ turning them (the history and stepping work as usual).
 | [src/lib/cube/permutation.ts](src/lib/cube/permutation.ts) | Permutations of the cube's pieces (from 2003)          |
 | [src/lib/cube/moves.ts](src/lib/cube/moves.ts)             | Moves, notation (standard and 2003), history reduction |
 | [src/lib/cube/move-list.ts](src/lib/cube/move-list.ts)     | Move history in named blocks (from 2003)               |
-| [src/lib/cube/singmaster.ts](src/lib/cube/singmaster.ts)   | Singmaster solver and the `solveVia` rule engine       |
-| [src/lib/cube/beginner.ts](src/lib/cube/beginner.ts)       | The Basic Modern Solution                              |
+| [rubikon/](rubikon/)                                       | The solvers and other methods, as Rubikon programs     |
+| [src/lib/rubikon/](src/lib/rubikon/)                       | The Rubikon parser and runtime, and Cube Racing        |
 | [src/lib/cube/catalog.ts](src/lib/cube/catalog.ts)         | The 2003 Move Catalog                                  |
 | [src/lib/cube/view.ts](src/lib/cube/view.ts)               | Three.js view (from the 2023 version)                  |
 | [src/lib/cube/cubies.ts](src/lib/cube/cubies.ts)           | Cubie positions for an NxN cube (2023)                 |
