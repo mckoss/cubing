@@ -5,6 +5,15 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+The Rubikon language has a version and a change log of its own, at the
+end of [its specification](rubikon.md#14-versions-and-change-log).
+
+## 3.6.1 (2026-12-08)
+
+- The Rubikon language has a version of its own, now 2.3.0, and a change
+  log back to 1.0.0, at the end of its specification (rubikon.md). The
+  playground's link to the specification shows the version it runs.
+
 ## 3.6.0 (2026-12-08)
 
 - The simulator's Solve now runs Rubikon programs: `singmaster.rbk` and

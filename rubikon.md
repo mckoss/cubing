@@ -1,5 +1,8 @@
 # Rubikon Language Specification
 
+**Version 2.3.0** (2026-12-08). The language has its own version, apart
+from the site's: see [Versions and change log](#14-versions-and-change-log).
+
 Rubikon is a small language for writing down how a person solves the
 Rubik's Cube: the stages of a method, the patterns to look for at each
 stage, and the move sequences to apply. A Rubikon file is parsed to a
@@ -1075,3 +1078,75 @@ open:
   whether a nested `let` can reuse an outer name.
 - Whether an algo call can be played in the same `do` as moves
   (`do t lift(p)`).
+
+## 14. Versions and change log
+
+The language is versioned by itself. The site that runs it has its own
+version and [change log](CHANGELOG.md), which changes far more often; each
+entry below names the site version a language version first came with.
+This document describes the version at its top, and the playground shows
+which one it runs.
+
+The number follows [semantic versioning](https://semver.org), read for a
+language:
+
+- **Major:** a program that ran no longer parses, or does something else.
+- **Minor:** there is something new to write, or something specified here
+  now runs.
+- **Patch:** a fix to how something runs, or to what this document says,
+  that changes nothing for a program that ran as specified.
+
+Every change to the grammar, to what the runtime does with a program, or
+to the rules in this document raises the version and adds an entry here.
+The number is `RUBIKON_VERSION` in
+[`src/lib/rubikon/language-version.ts`](src/lib/rubikon/language-version.ts);
+a test checks that it, the version at the top of this document, and the
+newest entry agree. What is still open is in §13, and proposals not yet
+built are in [LANGUAGE.md](LANGUAGE.md): neither is part of any version.
+
+Two things specified above don't run yet, in any version (the runtime
+says "Not yet"): `has` (§7), and a face picture of a face other than U
+(§3).
+
+### 2.3.0 (2026-12-08; site 3.5.0)
+
+- `location(p)` runs for a complete pattern: `location(/uf/)` is where
+  the piece with those colors is, spelled so that the pattern matches
+  there. With it a program can take hold of a piece by its colors,
+  `cubie(location(/uf/))`, and follow it through turns of a slice, which
+  carry the centers round and so rename the colors.
+
+### 2.2.0 (2026-12-07; site 3.3.0)
+
+- `cubie(x)` runs: the physical piece at a place, which stays that piece
+  through every turn. `x is c` tests that it is at x that way round,
+  `c == d` that two are the same piece, and `location(c)` says where it
+  is now.
+
+### 2.1.0 (2026-12-07; site 3.2.0)
+
+- Wide turns run (`Rw`, `Fw2`, …). Each is one move, the face and the
+  slice next to it turned together, and counts as one turn.
+- `==` compares permutations relative to the centers, as everything else
+  is read: `M == L' R` and `Rw == L` are true. (Before, a comparison
+  across slice turns was false where it is now true.)
+
+### 2.0.0 (2026-10-13; site 3.0.0)
+
+- `search` is renamed `using`, and makes the turns it finds before the
+  case's action: `search U* as t { case … -> do t F2 }` is now
+  `using U* { case … -> do F2 }`.
+- `as t` is no longer required. With it, nothing is made implicitly: the
+  turns are named `t` and made only where the action writes them, as in a
+  conjugate (`do t<F>`).
+- A program that says `search` no longer parses (since site 3.1.0 the
+  error says it is now `using`).
+
+### 1.0.0 (2026-09-29; site 2.0.0)
+
+- The first specification, and the first runtime: moves and move
+  expressions (inverse, repeat, conjugate, commutator, `reflect`),
+  places, patterns and face pictures, permutations in cycle notation,
+  conditions (`is`, `==`, `solved`, `placed`), `let`, `fun`, `do`, `if`,
+  `match`, `search`, `each`, `until`, `trace`, algos with goals, and
+  modules.

@@ -31,6 +31,7 @@
 		startRace,
 		type RunningRace
 	} from '$lib/rubikon/races';
+	import { RUBIKON_VERSION } from '$lib/rubikon/language-version';
 	import cfopSource from '../../../rubikon/cfop.rbk?raw';
 	import basicSource from '../../../rubikon/basic.rbk?raw';
 	import singmasterSource from '../../../rubikon/singmaster.rbk?raw';
@@ -1061,7 +1062,9 @@
 
 <footer>
 	<a href={resolve('/')}>Rubik's Cube Simulator</a> ·
-	<a href="https://github.com/mckoss/cubing/blob/main/rubikon.md">About Rubikon</a>
+	<a href="https://github.com/mckoss/cubing/blob/main/rubikon.md" data-testid="language-version"
+		>About Rubikon {RUBIKON_VERSION}</a
+	>
 </footer>
 
 <style>

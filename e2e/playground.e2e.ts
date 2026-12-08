@@ -400,6 +400,9 @@ test('the simulator links to the playground', async ({ page }) => {
 	await page.goto('./');
 	await page.getByRole('banner').getByRole('link', { name: 'Rubikon Playground' }).click();
 	await expect(page).toHaveTitle('Rubikon Playground');
+	// It says which version of the language it runs, on the link to the
+	// specification (whose change log lists the versions).
+	await expect(page.getByTestId('language-version')).toHaveText(/^About Rubikon \d+\.\d+\.\d+$/);
 });
 
 test('Cube Racing shows the built-in benchmarks', async ({ page }) => {
