@@ -36,7 +36,7 @@ test('starts with the examples, and runs one', async ({ page }) => {
 	const errors = await open(page);
 	await expect(page).toHaveTitle('Rubikon Playground');
 	await expect(programName(page)).toHaveValue('basic');
-	await expect(page.getByTestId('position')).toHaveText('1 of 14');
+	await expect(page.getByTestId('position')).toHaveText('1 of 15');
 	await page.getByTestId('run').click();
 	await expect(page.getByTestId('lets')).toContainText(/main ›\s*insertRight/);
 	await expect(page.getByTestId('run-what')).toHaveValue('main');
@@ -110,6 +110,28 @@ test('solves a scramble with Roux, turning only M and U at the end', async ({ pa
 		'LSE: orient the six edges',
 		'LSE: the top left and top right edges',
 		'LSE: the last four edges'
+	]);
+	await expect(page.getByTestId('solved')).toBeVisible({ timeout: 20_000 });
+	expect(errors).toEqual([]);
+});
+
+test("solves a scramble with Singmaster's solution, a layer at a time", async ({ page }) => {
+	const errors = await open(page, { instant: true });
+	await page.getByTestId('open-singmaster').click();
+	await expect(programName(page)).toHaveValue('singmaster');
+	await page.getByTestId('scramble').click();
+	await expect(history(page)).toContainText('Scramble');
+	await page.getByTestId('run').click();
+	await expect(page.getByTestId('status')).toHaveText('Ran main.');
+	await expectStages(page, [
+		"David Singmaster's solution (1981)",
+		'Solve U Edges',
+		'Solve U Corners',
+		'Solve Middle Edges',
+		'Orient D Edges',
+		'Place D Edges',
+		'Place D Corners',
+		'Orient D Corners'
 	]);
 	await expect(page.getByTestId('solved')).toBeVisible({ timeout: 20_000 });
 	expect(errors).toEqual([]);
@@ -317,10 +339,10 @@ test('saves, pages through, renames, and deletes programs', async ({ page }) => 
 	await expect(page.getByTestId('dirty')).toBeVisible();
 	await page.getByTestId('save').click();
 	await expect(page.getByTestId('dirty')).toBeHidden();
-	await expect(page.getByTestId('position')).toHaveText('10 of 15');
+	await expect(page.getByTestId('position')).toHaveText('10 of 16');
 
 	// Pages go by name: basic, cfop, cfop4look, cfopFull, cmll, coll, eocross,
-	// f2l, lse, mine, oll, pll, roux, zz, zzf2l.
+	// f2l, lse, mine, oll, pll, roux, singmaster, zz, zzf2l.
 	await page.getByTestId('next').click();
 	await expect(programName(page)).toHaveValue('oll');
 	await page.getByTestId('prev').click();
@@ -339,7 +361,7 @@ test('saves, pages through, renames, and deletes programs', async ({ page }) => 
 
 	await page.getByTestId('delete-cfop').click();
 	await expect(page.getByTestId('open-cfop')).toBeHidden();
-	await expect(page.getByTestId('position')).toHaveText('12 of 14');
+	await expect(page.getByTestId('position')).toHaveText('13 of 15');
 });
 
 test('asks before leaving unsaved changes', async ({ page }) => {
@@ -385,14 +407,15 @@ test('Cube Racing shows the built-in benchmarks', async ({ page }) => {
 	const racing = page.getByTestId('racing');
 	await expect(racing.getByRole('heading', { name: 'Cube Racing' })).toBeVisible();
 	const builtIn = racing.getByTestId('race-built-in');
-	await expect(builtIn).toHaveCount(7);
+	await expect(builtIn).toHaveCount(8);
 	await expect(builtIn.nth(0)).toContainText('basic');
-	await expect(builtIn.nth(1)).toContainText('cfop4look');
-	await expect(builtIn.nth(2)).toContainText('cfopFull');
-	await expect(builtIn.nth(3)).toContainText('roux');
-	await expect(builtIn.nth(4)).toContainText('zz');
-	await expect(builtIn.nth(5)).toContainText('Basic Modern Solution (TypeScript)');
-	await expect(builtIn.nth(6)).toContainText('Singmaster (TypeScript)');
+	await expect(builtIn.nth(1)).toContainText('singmaster');
+	await expect(builtIn.nth(2)).toContainText('cfop4look');
+	await expect(builtIn.nth(3)).toContainText('cfopFull');
+	await expect(builtIn.nth(4)).toContainText('roux');
+	await expect(builtIn.nth(5)).toContainText('zz');
+	await expect(builtIn.nth(6)).toContainText('Basic Modern Solution (TypeScript)');
+	await expect(builtIn.nth(7)).toContainText('Singmaster (TypeScript)');
 	await expect(racing.getByTestId('race-histogram')).toContainText('basic');
 	// Pointing at a bar shows its range of moves and its share of the cubes.
 	const columns = racing.getByTestId('race-bar');
@@ -462,7 +485,7 @@ test('races a program, and shows the cubes it could not solve', async ({ page })
 	await expect(mine).toHaveCount(2);
 	await racing.getByTestId('race-clear').click();
 	await expect(mine).toHaveCount(0);
-	await expect(racing.getByTestId('race-built-in')).toHaveCount(7);
+	await expect(racing.getByTestId('race-built-in')).toHaveCount(8);
 	expect(errors).toEqual([]);
 });
 

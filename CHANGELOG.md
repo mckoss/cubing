@@ -5,6 +5,21 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.5.0 (2026-12-08)
+
+- David Singmaster's 1981 solution, in Rubikon: `singmaster.rbk` was a
+  sketch that didn't run, and now makes the same moves as the simulator's
+  Singmaster solver, stage by stage (checked on 500 scrambles). It is in
+  the playground's library, added to one saved earlier, and in Cube
+  Racing: 129.7 turns on average, beside 126.9 for `basic`.
+- Rubikon: `location(/uf/)` finds a piece by its colors (a complete
+  pattern), so a program can keep hold of it, `cubie(location(/uf/))`,
+  through turns of a middle slice, which carry the centers round and so
+  rename the colors.
+- LANGUAGE.md: what Singmaster asked of the language (proposals 19 and
+  20, not built): patterns under a search that turns a slice, and a
+  search in a set order.
+
 ## 3.4.0 (2026-12-07)
 
 - ZZ, the third most used speedcubing method, written in Rubikon to race:

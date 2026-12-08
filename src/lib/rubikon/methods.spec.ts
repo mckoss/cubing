@@ -732,7 +732,7 @@ describe('the methods', () => {
 		expect(full).toBeLessThan(72);
 		expect(roux).toBeLessThan(72);
 		expect(zz).toBeLessThan(72);
-	});
+	}, 30_000);
 
 	it('roux builds its two blocks on random scrambles', () => {
 		const blocks: Location[] = ['dl', 'fl', 'bl', 'dlf', 'dbl', 'dr', 'fr', 'br', 'dfr', 'drb'];

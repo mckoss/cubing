@@ -1,7 +1,8 @@
-// Conformance: basic.rbk and the TypeScript Basic solver (beginner.ts) make
-// the same moves, stage by stage, on the same scrambles.
+// Conformance: basic.rbk and singmaster.rbk make the same moves as the
+// TypeScript solvers they were written from (beginner.ts, singmaster.ts),
+// stage by stage, on the same scrambles.
 //
-// Both hold the cube differently along the way (y turns), so the moves are
+// Each holds the cube differently along the way (y turns), so the moves are
 // compared as they turn the cube as it's shown: a whole cube turn changes
 // the frame, and the moves after it are renamed to the faces they really
 // turn.  Turns of the same face in a row are merged, so "U U" and "U2"
@@ -24,6 +25,7 @@ import {
 } from '../cube/moves';
 import type { MoveList } from '../cube/move-list';
 import { Beginner } from '../cube/beginner';
+import { Singmaster } from '../cube/singmaster';
 import type { Turns } from '../cube/types';
 
 function rbk(name: string): RubikonFile {
@@ -33,13 +35,21 @@ function rbk(name: string): RubikonFile {
 }
 
 const BASIC = rbk('basic');
+const SINGMASTER = rbk('singmaster');
 const MODULES = new Map([['cfop', rbk('cfop')]]);
 
-// The TypeScript solver's block names, as basic.rbk's descriptions.
+// The TypeScript solvers' block names, as the programs' descriptions.
 const STAGE_NAMES: Record<string, string> = {
 	'Basic Modern Solution': 'The Basic Modern Solution',
-	'First Face (White)': 'First Face'
+	'First Face (White)': 'First Face',
+	'David Singmaster Solution': "David Singmaster's solution (1981)"
 };
+
+// A TypeScript solver: it adds its moves to a move list.
+type Solver = (list: MoveList, start: Permutation) => void;
+
+const beginner: Solver = (list, start) => new Beginner(list).solve(start);
+const singmaster: Solver = (list, start) => new Singmaster(list).solve(start);
 
 // A move, and the innermost stage it was made in.
 interface Made {
@@ -47,8 +57,8 @@ interface Made {
 	move: Move;
 }
 
-// The TypeScript solver's moves: a MoveList that only records.
-function typescriptMoves(start: Permutation): Made[] {
+// A TypeScript solver's moves: a MoveList that only records.
+function typescriptMoves(solver: Solver, start: Permutation): Made[] {
 	const made: Made[] = [];
 	const stack: string[] = [];
 	const recorder = {
@@ -65,18 +75,18 @@ function typescriptMoves(start: Permutation): Made[] {
 			};
 		}
 	};
-	new Beginner(recorder as unknown as MoveList).solve(start);
+	solver(recorder as unknown as MoveList, start);
 	return made;
 }
 
 const LIFT = 'Lift a piece to the top';
 
-// basic.rbk's moves, from its run's events.
-function rubikonMoves(start: Permutation): Made[] {
+// A program's moves, from its run's events.
+function rubikonMoves(program: RubikonFile, start: Permutation): Made[] {
 	const made: Made[] = [];
 	const stack: string[] = [];
 	runMain(
-		BASIC,
+		program,
 		start,
 		(event) => {
 			switch (event.kind) {
@@ -150,22 +160,25 @@ function scramble(rand: () => number): Permutation {
 	return permutationOf(moves);
 }
 
-describe('basic.rbk conforms to the TypeScript Basic solver', () => {
+describe.each([
+	{ file: 'basic.rbk', program: BASIC, solver: beginner, name: 'Basic' },
+	{ file: 'singmaster.rbk', program: SINGMASTER, solver: singmaster, name: 'Singmaster' }
+])('$file conforms to the TypeScript $name solver', ({ file, program, solver }) => {
 	it('makes the same moves, stage by stage, on 500 scrambles', () => {
 		const rand = random(2026);
 		const differences: string[] = [];
 		let compared = 0;
 		for (let i = 0; i < 500; i++) {
 			const start = scramble(rand);
-			const ts = shownByStage(typescriptMoves(start));
-			const rb = shownByStage(rubikonMoves(start));
+			const ts = shownByStage(typescriptMoves(solver, start));
+			const rb = shownByStage(rubikonMoves(program, start));
 			const names = new Set([...ts.keys(), ...rb.keys()]);
 			for (const name of names) {
 				const a = formatMoves(ts.get(name) ?? []);
 				const b = formatMoves(rb.get(name) ?? []);
 				compared += ts.get(name)?.length ?? 0;
 				if (a !== b) {
-					differences.push(`scramble ${i}, ${name}:\n  TypeScript: ${a}\n  basic.rbk:  ${b}`);
+					differences.push(`scramble ${i}, ${name}:\n  TypeScript: ${a}\n  ${file}: ${b}`);
 				}
 			}
 			// Both solve it.

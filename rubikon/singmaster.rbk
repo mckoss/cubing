@@ -1,19 +1,34 @@
 # singmaster.rbk — David Singmaster's solution (Notes on Rubik's Magic Cube,
 # 1981), as the 2003 simulator ran it, in Rubikon.
 #
-# A sketch for review: nothing runs this yet (see LANGUAGE.md).  It solves
-# the top layer first, turns the cube over, and finishes the other layers.
-# A `using` that finds nothing is an error unless `else` names another to
-# try.  Where an action needs its turns other than first (a conjugate,
-# t<F>, to put the top back), `as t` names them.
+# The steps (a layer at a time, the top layer first):
+#   1. Solve U Edges.  The four top edges, each beside its center.
+#   2. Solve U Corners.  The four top corners.  Then turn the cube over:
+#      the solved layer is the bottom from here on.
+#   3. Solve Middle Edges.  Each middle layer edge comes down from the top
+#      in a swap of two pairs of edges.
+#   4. Orient D Edges.  Turn the last layer's edges top color up.
+#   5. Place D Edges.  Cycle three of them, or swap two pairs.
+#   6. Place D Corners.  Cycle three corners, or swap two pairs, without a
+#      care for which way they are twisted.
+#   7. Orient D Corners.  Twist each corner in place.
+# (U and D are the 2003 program's names: after the cube is turned over its
+# "D" layer is on top.)
+#
+# Each step is a few rules: turn one layer (`using D*`) until the piece is
+# at a place a rule names, then do the rule's sequence.  A `using` that
+# finds nothing is an error unless `else` names another to try.  Where an
+# action needs its turns other than first (a conjugate, t<F>, to put the
+# layer back), `as t` names them.
+#
+# It makes the moves the simulator's TypeScript solver makes, which are the
+# 2003 program's (conformance.spec.ts compares the two, stage by stage).
 
 algo main "David Singmaster's solution (1981)" goal solved(cube) {
 
   # The sequences, written to show how they work: w<p> is w p w' (p set up
   # with w, then put back), commutator(a, b) is a b a' b'.  Under each is
-  # the permutation it makes, in cycle notation.  A case that finds a cycle
-  # in the cube (`cube has (uf ur ub)`) does the sequence that makes its
-  # inverse (`(uf ub ur)`).
+  # the permutation it makes, in cycle notation.
 
   # Turn the top edges' top colors up: a commutator set up by B.  The edges
   # move as well; a later stage puts them in place.
@@ -29,10 +44,12 @@ algo main "David Singmaster's solution (1981)" goal solved(cube) {
   let swapLeft          = L<U'<(F2 U2)3>>
                         # (uf ub) (ul fr)
 
-  # Cycle three top edges, set up by R2 then D'.
-  let cycleEdges        = R2<D'<U2 (R' L)<F2>>>
+  # Cycle three top edges, set up by R2 then D'.  The heart of it is
+  # (R' L)<F2>, a half turn of the front edge's column; its last two turns
+  # are in the order the 2003 program made them (R L', not L' R).
+  let cycleEdges        = R2<D'<U2 R' L F2 R L'>>
                         # (uf ub ur)
-  let cycleEdgesBack    = cycleEdges'
+  let cycleEdgesBack    = R2<D'<R' L F2 R L' U2>>
                         # (uf ur ub)
   let swapEdgePairs     = R2<D2<B2<D<(L2 F2)3>>>>
                         # (uf ur) (ub ul)
@@ -55,12 +72,17 @@ algo main "David Singmaster's solution (1981)" goal solved(cube) {
 
   algo "Solve U Edges" goal solved(uf ur ub ul) {
     each y {
+      # The top front edge itself.  Turning the middle layer carries the
+      # side centers round with it, so there the edge can't be told by its
+      # colors (/uf/ would name another piece after each turn).
+      let edge = cubie(location(/uf/))
+
       using D* {
         case df is /uf/ -> do F2
         case fd is /uf/ -> do F' U' R U
       } else using E* as t {                  # in the middle layer
-        case lf is /uf/ -> do t<F>
-        case rf is /uf/ -> do t<F'>
+        case lf is edge -> do t<F>
+        case rf is edge -> do t<F'>
       } else using U* as t {                  # in the top layer: park it,
         case uf is /uf/ -> do t<F2> F2         #   turn the top back, put it in
         case fu is /uf/ -> do t<F> U' R U
@@ -86,15 +108,20 @@ algo main "David Singmaster's solution (1981)" goal solved(cube) {
 
   algo "Solve Middle Edges" goal solved(fr fl br bl) {
     each y {
-      if not solved(rf) {                    # stuck in the middle: lift it out
+      if not solved(rf) {
+        # Stuck in the middle layer, in another place or flipped: lift it
+        # out to the top.  (The edge itself, as in Solve U Edges.)
+        let edge = cubie(location(/rf/))
         using E* as t {
-          case rf is /rf/ -> do t<swapRight>
-          case fr is /rf/ -> do t<swapLeft>
+          case rf is edge -> do t<swapRight>
+          case fr is edge -> do t<swapLeft>
+          otherwise       -> ()               # it is on top already
         }
-      }
-      using U* {
-        case ub is /rf/ -> do swapRight
-        case lu is /rf/ -> do swapLeft
+
+        using U* {
+          case ub is /rf/ -> do swapRight
+          case lu is /rf/ -> do swapLeft
+        }
       }
     }
   }
@@ -108,20 +135,30 @@ algo main "David Singmaster's solution (1981)" goal solved(cube) {
   }
 
   algo "Place D Edges" goal solved(uf ur ub ul) {
-    using y* U* {                            # cycles of the top edges
-      case cube has (uf ur ub)      -> do cycleEdges
-      case cube has (uf ub ur)      -> do cycleEdgesBack
-      case cube has (uf ur) (ul ub) -> do swapEdgePairs
-      case solved(uf ur ub ul)      -> ()         # only the top turned
+    # Each case says which edge is where: ur is /uf/ reads "the front
+    # edge is at the right".  The sequence makes the opposite cycle.
+    # Look from each side in turn, turning the top at each: the 2003
+    # program's order (`using y* U*` would try the fewest turns first, and
+    # sometimes find another way in).
+    until goal max 4 {
+      using U* {
+        case ur is /uf/ and ub is /ur/ and uf is /ub/ -> do cycleEdges
+        case ub is /uf/ and ur is /ub/ and uf is /ur/ -> do cycleEdgesBack
+        case ur is /uf/ and uf is /ur/ and ub is /ul/ and ul is /ub/ -> do swapEdgePairs
+        case solved(uf ur ub ul) -> ()       # only the top was turned
+        otherwise -> do y                    # none of these: the next side
+      }
     }
   }
 
   algo "Place D Corners" goal placed(urf ufl ulb ubr) {
-    using y* {                               # positions only, twists ignored
-      case positions(cube) has (ufl ubr ulb)       -> do cycleCorners
-      case positions(cube) has (ufl ulb ubr)       -> do cycleCornersBack
-      case positions(cube) has (ufl urf) (ulb ubr) -> do swapCornerPairs
-      case positions(cube) has (ufl ubr) (urf ulb) -> do swapCornersAcross
+    # Which corner is where, however it is twisted (the r after a
+    # pattern: any rotation).
+    using y* {
+      case ufl is /ulb/r and ulb is /ubr/r and ubr is /ufl/r -> do cycleCorners
+      case ufl is /ubr/r and ubr is /ulb/r and ulb is /ufl/r -> do cycleCornersBack
+      case urf is /ufl/r and ufl is /urf/r and ubr is /ulb/r and ulb is /ubr/r -> do swapCornerPairs
+      case ubr is /ufl/r and ufl is /ubr/r and ulb is /urf/r and urf is /ulb/r -> do swapCornersAcross
     }
   }
 
@@ -135,6 +172,5 @@ algo main "David Singmaster's solution (1981)" goal solved(cube) {
     }
   }
 
-  # The 2003 program turns the cube back (z2); "solved however held"
-  # makes that optional.
+  do show(z2)                                # and turn the cube back
 }

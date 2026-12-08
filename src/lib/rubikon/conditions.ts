@@ -357,15 +357,35 @@ class Evaluator {
 	}
 
 	// location(c): where a cubie is now, spelled so that `x is c` holds.
+	// location(p), for a complete pattern: where the piece it names is, spelled
+	// so that it matches (`location(/df/) is /df/` always holds).
 	private whereIs(call: Call): Value {
 		const value = call.args.length === 1 ? this.value(this.onlyArg(call)) : undefined;
-		if (value?.kind !== 'cubie') {
+		if (value?.kind === 'cubie') {
+			return { kind: 'location', name: this.cube.whereIs(value.sticker) };
+		}
+		if (value?.kind !== 'pattern') {
 			throw new RubikonConditionError(
-				'Not yet: location() of a pattern (it takes a cubie from cubie(x) so far)',
+				'location() takes one piece: a complete pattern, location(/df/), or a cubie',
 				call.loc
 			);
 		}
-		return { kind: 'location', name: this.cube.whereIs(value.sticker) };
+		if (value.anyRotation || value.cells.some((cell) => cell.kind !== 'color')) {
+			throw new RubikonConditionError(
+				'location() takes a complete pattern, one piece one way round: location(/df/)',
+				call.loc
+			);
+		}
+		for (const piece of PIECES) {
+			let name = piece;
+			for (let k = 0; k < piece.length; k++) {
+				if (this.cube.matches(name, value.cells, false)) {
+					return { kind: 'location', name };
+				}
+				name = rotateName(name);
+			}
+		}
+		throw new RubikonConditionError('location(): no piece has those colors', call.loc);
 	}
 
 	private onlyArg(call: Call): Expr {

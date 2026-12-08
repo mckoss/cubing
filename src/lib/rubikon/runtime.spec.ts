@@ -526,8 +526,28 @@ describe('cubie(x): a physical piece', () => {
 		expect(runError(() => runBody('let c = cubie(R)')).message).toContain(
 			'cubie() takes one place: cubie(df)'
 		);
-		expect(runError(() => runBody('let w = location(/df/)')).message).toContain(
-			'Not yet: location() of a pattern'
+	});
+
+	it('is found by its colors: location() of a complete pattern', () => {
+		// Where the piece is, spelled so that the pattern matches there.
+		expect(brief(runBody('do F\n trace("{location(/uf/)} {location(/fu/)}")').events)).toContain(
+			'trace rf fr'
+		);
+		expect(brief(runBody('do F\n trace("{location(/urf/)}")').events)).toContain('trace rdf');
+		// The piece itself, to follow through slice turns (which move the
+		// centers, and so the colors' names).
+		const result = runBody(
+			'do F\n let c = cubie(location(/uf/))\n do E\n trace("{location(c)} {location(/uf/)}")'
+		);
+		expect(brief(result.events).at(-2)).toBe('trace br ul');
+		expect(runError(() => runBody('let w = location(/d_/)')).message).toContain(
+			'location() takes a complete pattern, one piece one way round: location(/df/)'
+		);
+		expect(runError(() => runBody('let w = location(/df/r)')).message).toContain(
+			'location() takes a complete pattern'
+		);
+		expect(runError(() => runBody('let w = location(R)')).message).toContain(
+			'location() takes one piece: a complete pattern, location(/df/), or a cubie'
 		);
 	});
 });
