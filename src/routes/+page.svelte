@@ -268,11 +268,12 @@
 <section class="method" data-testid="method">
 	<h2>The Basic Modern Solution</h2>
 	<p>
-		This is the simple, basic modern solution, the layer-by-layer method most people learn today. I
-		didn't invent it; it's the one I learned and use to solve a cube by hand. With normal manual
-		dexterity, it solves a cube in about two minutes. Choose <em>Basic Modern Solution</em> next to the
-		Solve button to watch the simulator solve the cube this way; it follows the same kind of rules as
-		the 2003 Singmaster solver.
+		This is the simple, basic modern solution, the
+		<a href="https://en.wikipedia.org/wiki/Layer_by_Layer">layer-by-layer method</a> most people
+		learn today. I didn't invent it; it's the one I learned and use to solve a cube by hand. With
+		normal manual dexterity, it solves a cube in about two minutes. Choose
+		<em>Basic Modern Solution</em> next to the Solve button to watch the simulator solve the cube this
+		way; it follows the same kind of rules as the 2003 Singmaster solver.
 	</p>
 	<ol>
 		{#each METHOD_STEPS as step (step.title)}
@@ -315,9 +316,10 @@
 	<h2>Notes</h2>
 	<p>
 		I wrote the first version of this simulator in April 2003, using the WildTangent 3D browser
-		plugin (long gone). Its solver is from <cite>Notes on Rubik's Magic Cube</cite> by David Singmaster;
-		I have a copy of the book from 1981 (US edition). The solution isn't the most efficient known, taking
-		well over 100 moves, but it proceeds in layers, much as a person would:
+		plugin (long gone). Its solver is from <cite>Notes on Rubik's Magic Cube</cite> by
+		<a href="https://en.wikipedia.org/wiki/David_Singmaster">David Singmaster</a>; I have a copy of
+		the book from 1981 (US edition). The solution isn't the most efficient known, taking well over
+		100 moves, but it proceeds in layers, much as a person would:
 	</p>
 	<ul>
 		<li>First the top layer is solved.</li>
@@ -339,9 +341,14 @@
 		track of the centers, so slice moves (M, E, S) can be solved too.
 	</p>
 	<p>
-		The Solve list also has the methods speedcubers use, written the same way: CFOP (and the form of
-		it beginners learn, with a four-look last layer), Roux, and ZZ. They take about half as many
-		turns.
+		The Solve list also has the methods speedcubers use, written the same way:
+		<a href="https://en.wikipedia.org/wiki/CFOP_method">CFOP</a> (and the form of it beginners
+		learn, with a four-look last layer), which several cubers worked out in the early 1980s and
+		<a href="https://en.wikipedia.org/wiki/Jessica_Fridrich">Jessica Fridrich</a> made known; Roux,
+		invented by <a href="https://en.wikipedia.org/wiki/Gilles_Roux">Gilles Roux</a>; and ZZ,
+		proposed by Zbigniew Zborowski in 2006 (Wikipedia covers both under
+		<a href="https://en.wikipedia.org/wiki/Speedcubing">Speedcubing</a>). They take about half as
+		many turns.
 		<a href="https://github.com/mckoss/cubing/blob/main/METHODS.md">METHODS.md</a> describes each one,
 		step by step.
 	</p>
