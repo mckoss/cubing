@@ -8,6 +8,13 @@ minor version for new features, and the patch for fixes.
 The Rubikon language has a version and a change log of its own, at the
 end of [its specification](rubikon.md#14-versions-and-change-log).
 
+## 3.7.2 (2026-12-08)
+
+- The Wikipedia links and the history in METHODS.md, checked against the
+  articles themselves: Roux and ZZ link to their own sections of the
+  Speedcubing article, and who first paired up the first two layers is
+  corrected (René Schoof's idea, published by Treep and Dockhorn in 1981).
+
 ## 3.7.1 (2026-12-08)
 
 - Links to Wikipedia for the methods' history and the people behind them:
