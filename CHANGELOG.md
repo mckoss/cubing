@@ -5,6 +5,19 @@ each page's title. It follows [semantic versioning](https://semver.org):
 the major version changes when something a user relies on changes, the
 minor version for new features, and the patch for fixes.
 
+## 3.6.0 (2026-12-08)
+
+- The simulator's Solve now runs Rubikon programs: `singmaster.rbk` and
+  `basic.rbk` replace the TypeScript solvers, which are removed. The faces
+  turn as before (checked against the 2003 program's recorded solutions,
+  the TypeScript solvers' recorded histories, and 500 more scrambles
+  each). What looks different: the cube is no longer turned round to
+  bring each piece to the front, only turned over and back in Singmaster's
+  solution, and the history names the steps as the programs do.
+- Cube Racing races programs only. The two TypeScript racers and their
+  built-in results are gone (`basic` and `singmaster` are the same
+  methods), and a result of theirs saved in a browser is dropped.
+
 ## 3.5.0 (2026-12-08)
 
 - David Singmaster's 1981 solution, in Rubikon: `singmaster.rbk` was a

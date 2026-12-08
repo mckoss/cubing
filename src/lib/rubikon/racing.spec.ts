@@ -157,16 +157,10 @@ describe('racing', () => {
 		expect(result.failure).toBe('Not solved at the end');
 	});
 
-	it('solves every cube with basic.rbk and the TypeScript solvers', () => {
-		for (const racer of [
-			BASIC,
-			{ kind: 'typescript', id: 'basic' },
-			{ kind: 'typescript', id: 'singmaster' }
-		] satisfies Racer[]) {
-			const result = race(racer, 11, { count: 10 });
-			expect(result.stats.solved, result.name).toBe(10);
-			expect(result.stats.best).toBeGreaterThan(20);
-		}
+	it('solves every cube with basic.rbk', () => {
+		const result = race(BASIC, 11, { count: 10 });
+		expect(result.stats.solved, result.name).toBe(10);
+		expect(result.stats.best).toBeGreaterThan(20);
 	});
 
 	it('reports every cube unsolved, with why, when the goal is never met', () => {
@@ -219,7 +213,6 @@ describe('racing', () => {
 			hash
 		);
 		expect(prepareRacer({ ...BASIC, source: BASIC.source + '\n' }).hash).not.toBe(hash);
-		expect(prepareRacer({ kind: 'typescript', id: 'basic' }).hash).toBeNull();
 		expect(shortHash('')).toBe('811c9dc5');
 	});
 });

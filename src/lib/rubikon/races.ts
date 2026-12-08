@@ -98,8 +98,8 @@ const RACES_KEY = 'rubikon.races';
 export const MAX_RACES = 50;
 export const MAX_FAILURES = 50;
 
-// What makes two results the same race: the solver (and, for a program,
-// its source's hash), the seed, how many cubes, and the scramble
+// What makes two results the same race: the program (its name and its
+// source's hash), the seed, how many cubes, and the scramble
 // generator.  Racing it again replaces the result (the numbers are the
 // same; the time and date are new).
 export function raceKey(result: RaceResult): string {
@@ -107,7 +107,7 @@ export function raceKey(result: RaceResult): string {
 		result.builtIn ? 'built-in' : 'mine',
 		result.kind,
 		result.name,
-		result.hash ?? '',
+		result.hash,
 		result.seed,
 		result.stats.count,
 		result.generator,
@@ -120,8 +120,10 @@ export function isRaceResult(value: unknown): value is RaceResult {
 	const r = value;
 	return (
 		typeof r.name === 'string' &&
-		(r.kind === 'rubikon' || r.kind === 'typescript') &&
-		(typeof r.hash === 'string' || r.hash === null) &&
+		// (A result of one of the TypeScript solvers, which raced until 3.6,
+		// isn't one: there is nothing left to race it against.)
+		r.kind === 'rubikon' &&
+		typeof r.hash === 'string' &&
 		Number.isInteger(r.seed) &&
 		typeof r.generator === 'number' &&
 		typeof r.date === 'string' &&

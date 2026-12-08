@@ -20,6 +20,10 @@ compiled (a PEG grammar, with [Peggy](https://peggyjs.org), the successor
 of the PEG.js used in [Bolt](https://github.com/mckoss/bolt)) to JSON, and
 the simulator runs the JSON.
 
+(Done in 3.6: both tables are gone, and the simulator runs
+`singmaster.rbk` and `basic.rbk`. What follows is the design as it was
+worked out, with the TypeScript solvers still there to compare against.)
+
 ```
 basic.rbk  --(Peggy parser + compiler)-->  basic.json  --(solver runtime)-->  moves
 ```
@@ -872,7 +876,8 @@ its files; those from Roux (9 to 13) and from ZZ (14 to 18) follow.
 
 20. **A search in a set order.** `using y* U*` tries the fewest turns
     first. The 2003 program looks from each side in turn, turning the top
-    at each, and in Place D Edges the two often find different ways in.
+    at each, and in Place D Edges the two find different ways in for 88
+    of 500 scrambles.
     To make the same moves, `singmaster.rbk`
     writes the outer search as a loop: `until goal max 4 { using U* { …
 otherwise -> do y } }`. A search inside a search would say it
@@ -882,9 +887,9 @@ otherwise -> do y } }`. A search inside a search would say it
 
 ## Problems with the current design
 
-- **P hides what it undoes** in the TypeScript tables today:
-  `rule("F2 P F2")` means nothing without the generator two lines up. The
-  language fixes it (`do t F2 t' F2`); the tables were left as they are.
+- **P hid what it undid** in the TypeScript tables: `rule("F2 P F2")`
+  meant nothing without the generator two lines up. The language fixes it
+  (`do t F2 t' F2`).
 - **Two composition orders** (open question 2).
 - **Case order** matters for plain boolean tests (the line pattern also
   matches the cross); negative cells in pictures fix it, but tests written
@@ -898,7 +903,7 @@ otherwise -> do y } }`. A search inside a search would say it
 - **`<` and `>` are taken by conjugates,** so comparisons of numbers
   (`order(p) < 6`), if ever needed, will need words (`less than`) rather
   than symbols.
-- **The 2003 quirks** the TypeScript solvers keep for move-for-move
+- **The 2003 quirks** the TypeScript solvers kept for move-for-move
   compatibility (half turns always clockwise, `U2 U` written out, quarter
   turns recorded in the 2003 directions) don't belong in the language.
 
@@ -977,7 +982,7 @@ Notes:
   in a comment under it. Every identity and every cycle was checked on the
   TypeScript cube. A compiler could check those comments, or they could
   become assertions.
-- Basic's Twist Corners is simpler than the TypeScript: a pattern on colors
+- Basic's Twist Corners is simpler than the TypeScript was: a pattern on colors
   (`urf is /_u_/`) instead of finding which corner is at the front right.
 - Basic's first-face case places could be derived from the sequences
   (`inverse(F2)(df)` is `uf`) and checked by the compiler.
@@ -989,12 +994,15 @@ Notes:
   still open is how several cycles combine. (The TypeScript's corner
   paths read the other way, from each place to the piece it holds.)
 - **Both make the TypeScript solvers' moves,** as they turn the cube as
-  it's shown: `conformance.spec.ts` compares them stage by stage on 500
+  it's shown, so in 3.6 they replaced them. `conformance.spec.ts` compares
+  them, stage by stage, with recordings: the 2003 program's own solutions,
+  the TypeScript solvers' histories, and a hash of their moves on 500
   scrambles. Whole cube turns differ (in Rubikon they are virtual, so the
-  cube isn't seen to turn between pieces), and so does the count: the
-  TypeScript makes some turns of a layer one after another (`U2 U`,
-  `D D D`), which are one turn here (in the race, 130.6 turns on average
-  for the TypeScript Singmaster and 129.7 for `singmaster.rbk`).
+  cube isn't seen to turn between pieces), and so does the count, a
+  little: two turns of one face either side of a whole cube turn were
+  counted apart, and are one turn here (in the last race with both, 130.6
+  turns on average for the TypeScript Singmaster and 129.7 for
+  `singmaster.rbk`).
 
 ## Implementation plan (when the design settles)
 
@@ -1005,6 +1013,7 @@ Notes:
 3. A runtime in the simulator that executes the JSON.
 4. `basic.rbk` and `singmaster.rbk`, replacing `beginner.ts` and
    `singmaster.ts`, checked by their own golden test and the 2003 test
-   staying with the TypeScript until then.
+   staying with the TypeScript until then. (Done in 3.6: the programs are
+   checked against the 2003 recordings and the golden file themselves.)
 5. Generate the page's method section (captions, pictures) from the file,
    if open question 8 says so.

@@ -13,6 +13,7 @@ import { evaluateLets, evaluateModule } from './runtime';
 import { movesValue, RubikonError, type Value } from './values';
 import { formatMoves, isRotation, MOVE_NAMES, parseMoves, permutationOf } from '../cube/moves';
 import { Permutation } from '../cube/permutation';
+import { SEQUENCES } from '../cube/sequences';
 import { LOCATIONS, type Location } from '../cube/types';
 import basicSource from '../../../rubikon/basic.rbk?raw';
 import cfopSource from '../../../rubikon/cfop.rbk?raw';
@@ -291,6 +292,23 @@ describe('the example files', () => {
 		expect(formatTaggedMoves(movesOf(cfop.exports.get('aPerm')))).toBe(
 			"show(x) R' U R' D2 R U' R' D2 R2 show(x')"
 		);
+	});
+
+	it("basic.rbk's sequences are the ones the page's method section shows", () => {
+		const made = (expr: string): string => text(expr, basic);
+		for (const name of [
+			'insertRight',
+			'insertLeft',
+			'topCross',
+			'swapEdges',
+			'cycleCorners',
+			'cycleCornersBack'
+		] as const) {
+			expect(made(name), name).toBe(formatMoves(SEQUENCES[name]));
+		}
+		// The notes name the twists the other way round.
+		expect(made("twistCorner'")).toBe(formatMoves(SEQUENCES.twistCorner));
+		expect(made('twistCorner')).toBe(formatMoves(SEQUENCES.twistCornerBack));
 	});
 
 	it('exports only what a module defines', () => {

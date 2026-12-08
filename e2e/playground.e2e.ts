@@ -398,7 +398,7 @@ test('fits the screen without scrolling sideways', async ({ page }) => {
 
 test('the simulator links to the playground', async ({ page }) => {
 	await page.goto('./');
-	await page.getByRole('link', { name: 'Rubikon Playground' }).click();
+	await page.getByRole('banner').getByRole('link', { name: 'Rubikon Playground' }).click();
 	await expect(page).toHaveTitle('Rubikon Playground');
 });
 
@@ -407,15 +407,13 @@ test('Cube Racing shows the built-in benchmarks', async ({ page }) => {
 	const racing = page.getByTestId('racing');
 	await expect(racing.getByRole('heading', { name: 'Cube Racing' })).toBeVisible();
 	const builtIn = racing.getByTestId('race-built-in');
-	await expect(builtIn).toHaveCount(8);
+	await expect(builtIn).toHaveCount(6);
 	await expect(builtIn.nth(0)).toContainText('basic');
 	await expect(builtIn.nth(1)).toContainText('singmaster');
 	await expect(builtIn.nth(2)).toContainText('cfop4look');
 	await expect(builtIn.nth(3)).toContainText('cfopFull');
 	await expect(builtIn.nth(4)).toContainText('roux');
 	await expect(builtIn.nth(5)).toContainText('zz');
-	await expect(builtIn.nth(6)).toContainText('Basic Modern Solution (TypeScript)');
-	await expect(builtIn.nth(7)).toContainText('Singmaster (TypeScript)');
 	await expect(racing.getByTestId('race-histogram')).toContainText('basic');
 	// Pointing at a bar shows its range of moves and its share of the cubes.
 	const columns = racing.getByTestId('race-bar');
@@ -485,7 +483,7 @@ test('races a program, and shows the cubes it could not solve', async ({ page })
 	await expect(mine).toHaveCount(2);
 	await racing.getByTestId('race-clear').click();
 	await expect(mine).toHaveCount(0);
-	await expect(racing.getByTestId('race-built-in')).toHaveCount(8);
+	await expect(racing.getByTestId('race-built-in')).toHaveCount(6);
 	expect(errors).toEqual([]);
 });
 

@@ -35,6 +35,9 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
+					// Some tests solve hundreds of cubes, and take several
+					// seconds when the files run side by side.
+					testTimeout: 30_000,
 					include: ['src/**/*.{test,spec}.{js,ts}'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
 				}

@@ -29,7 +29,6 @@ import {
 	type Move
 } from '../cube/moves';
 import { MoveList } from '../cube/move-list';
-import { Beginner } from '../cube/beginner';
 import type { MoveName, Turns } from '../cube/types';
 
 const SOLVED = Permutation.identity();
@@ -766,10 +765,9 @@ describe('basic.rbk, end to end', () => {
 		expect(brief(result.events)).toEqual(['bypass The Basic Modern Solution']);
 	});
 
-	it('solves random scrambles, like the TypeScript solver', () => {
+	it('solves random scrambles', () => {
 		const starts = scrambles(1980, 100);
 		let rubikon = 0;
-		let typescript = 0;
 		for (const [i, start] of starts.entries()) {
 			const events: RunEvent[] = [];
 			const result = runMain(basicFile, start, (e) => events.push(e), MODULES);
@@ -778,14 +776,9 @@ describe('basic.rbk, end to end', () => {
 			// The moves shown solve the cube (as it's shown, never turned).
 			expect(applyMoves(start, shown).toString(), `scramble ${i}`).toBe('()');
 			rubikon += faceTurns(shown);
-			const list = new MoveList();
-			new Beginner(list).solve(start);
-			typescript += faceTurns(list.moves);
 		}
-		console.log(
-			`basic.rbk: 100 scrambles, ${rubikon / 100} face turns on average; ` +
-				`TypeScript Basic: ${typescript / 100}`
-		);
-		expect(rubikon).toBeGreaterThan(0);
+		// About 125 face turns each.
+		expect(rubikon / 100).toBeGreaterThan(100);
+		expect(rubikon / 100).toBeLessThan(150);
 	});
 });

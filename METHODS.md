@@ -41,9 +41,10 @@ methods can use too:
 The last two rows are the simulator's own methods, there to compare
 against: neither is a speedcubing method. `singmaster.rbk` is David
 Singmaster's solution from _Notes on Rubik's Magic Cube_ (1981), as the
-2003 simulator ran it, and like `basic.rbk` it is checked against the
-TypeScript solver it was written from (`conformance.spec.ts`: the same
-moves, stage by stage, on 500 scrambles).
+2003 simulator ran it. Both are what the simulator's Solve button runs,
+and both are checked against recordings of the solvers they were written
+from, the 2003 program's own solutions among them (`conformance.spec.ts`:
+the same moves, stage by stage).
 
 Next: Petrus, if rules that plan nothing ahead can build its blocks.
 
