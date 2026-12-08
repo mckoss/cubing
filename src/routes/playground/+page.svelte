@@ -40,6 +40,7 @@
 	} from '$lib/rubikon/races';
 	import cfopSource from '../../../rubikon/cfop.rbk?raw';
 	import basicSource from '../../../rubikon/basic.rbk?raw';
+	import singmasterSource from '../../../rubikon/singmaster.rbk?raw';
 	import f2lSource from '../../../rubikon/f2l.rbk?raw';
 	import ollSource from '../../../rubikon/oll.rbk?raw';
 	import pllSource from '../../../rubikon/pll.rbk?raw';
@@ -59,6 +60,7 @@
 	const library = new Library(browserStorage(), [
 		{ name: 'cfop', source: cfopSource },
 		{ name: 'basic', source: basicSource },
+		{ name: 'singmaster', source: singmasterSource },
 		{ name: 'f2l', source: f2lSource },
 		{ name: 'oll', source: ollSource },
 		{ name: 'pll', source: pllSource },

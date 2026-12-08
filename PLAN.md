@@ -215,8 +215,19 @@ groups moves by algo, with descriptions.
 
 ### 10. Singmaster
 
-Needs the open questions settled: `cube has (…)` with several cycles,
-`positions(cube)`. Benchmark against the TypeScript Singmaster.
+Done (3.5): `singmaster.rbk` runs, and `conformance.spec.ts` checks that
+it makes the TypeScript Singmaster's moves, stage by stage, on 500
+scrambles (as it does for `basic.rbk`). It is in the playground's library
+and the built-in race: 129.7 turns on average.
+
+It didn't wait for the open questions. The cycles are written as a test of
+each place (`ur is /uf/ and ub is /ur/ and uf is /ub/`, with `/…/r` for
+the corners) in place of `cube has (…)` and `positions(cube)`. What it did
+need was the edge itself where the middle layer turns (`using E*`): the
+side centers go round with it, so `/uf/` names another piece after each
+turn. `location()` of a pattern is built for that:
+`let edge = cubie(location(/uf/))`, then `case lf is edge`. LANGUAGE.md
+has what else it asked for (proposals 19 and 20).
 
 ### 11. Speedcubing methods
 
@@ -236,9 +247,9 @@ summary of each method as written here.
   `methods.spec.ts` checks all 648 corner arrangements and all 11,520
   arrangements of the last six edges. For it, `cubie(x)` is built: the
   physical piece at a place, with `x is c`, `c == d`, and `location(c)`.
-  Not yet: `location()` of a pattern, and a cubie printing as the pattern
-  that names it now (`trace` prints it by its place as the cube was first
-  held).
+  (`location()` of a pattern came with Singmaster, in 3.5.) Not yet: a
+  cubie printing as the pattern that names it now (`trace` prints it by
+  its place as the cube was first held).
 - Done (3.4): ZZ, as `eocross.rbk` (orient every edge, then the cross),
   `zzf2l.rbk` (the pairs with R, U, and L only: 20 cases), `coll.rbk`
   (the 42 corner cases, keeping the top edges), and the method `zz.rbk`,

@@ -9,13 +9,14 @@ written here.
 
 ## What is here
 
-| Program                                  | Method                     | Sequences to learn         | Turns, on average |
-| ---------------------------------------- | -------------------------- | -------------------------- | ----------------- |
-| [`zz.rbk`](rubikon/zz.rbk)               | ZZ                         | 20 + 42 + 4                | 63.5              |
-| [`roux.rbk`](rubikon/roux.rbk)           | Roux                       | 42, and the last six edges | 65.3              |
-| [`cfopFull.rbk`](rubikon/cfopFull.rbk)   | CFOP                       | 41 + 57 + 21               | 66.8              |
-| [`cfop4look.rbk`](rubikon/cfop4look.rbk) | CFOP, four-look last layer | 41 + 10 + 6                | 74.2              |
-| [`basic.rbk`](rubikon/basic.rbk)         | Basic Modern Solution      | 7                          | 126.9             |
+| Program                                    | Method                       | Sequences to learn         | Turns, on average |
+| ------------------------------------------ | ---------------------------- | -------------------------- | ----------------- |
+| [`zz.rbk`](rubikon/zz.rbk)                 | ZZ                           | 20 + 42 + 4                | 63.5              |
+| [`roux.rbk`](rubikon/roux.rbk)             | Roux                         | 42, and the last six edges | 65.3              |
+| [`cfopFull.rbk`](rubikon/cfopFull.rbk)     | CFOP                         | 41 + 57 + 21               | 66.8              |
+| [`cfop4look.rbk`](rubikon/cfop4look.rbk)   | CFOP, four-look last layer   | 41 + 10 + 6                | 74.2              |
+| [`basic.rbk`](rubikon/basic.rbk)           | Basic Modern Solution        | 7                          | 126.9             |
+| [`singmaster.rbk`](rubikon/singmaster.rbk) | Singmaster's solution (1981) | 12                         | 129.7             |
 
 The turns are from the built-in race: 500 random scrambles (seed 1), a
 half turn, a slice turn, and a wide turn each counting as one, and turns of
@@ -36,6 +37,13 @@ methods can use too:
 | [`eocross.rbk`](rubikon/eocross.rbk) | `orient`, `cross`; `needs(e)` (is an edge bad?) | in the rules                                 |
 | [`zzf2l.rbk`](rubikon/zzf2l.rbk)     | `pairs`                                         | `pair1` to `pair20`                          |
 | [`coll.rbk`](rubikon/coll.rbk)       | `corners`                                       | `sLeftBar`, `hColumns`, … (42, CMLL's names) |
+
+The last two rows are the simulator's own methods, there to compare
+against: neither is a speedcubing method. `singmaster.rbk` is David
+Singmaster's solution from _Notes on Rubik's Magic Cube_ (1981), as the
+2003 simulator ran it, and like `basic.rbk` it is checked against the
+TypeScript solver it was written from (`conformance.spec.ts`: the same
+moves, stage by stage, on 500 scrambles).
 
 Next: Petrus, if rules that plan nothing ahead can build its blocks.
 

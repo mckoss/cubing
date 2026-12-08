@@ -64,7 +64,7 @@ The ideas behind it:
 
 The complete examples are [`rubikon/basic.rbk`](rubikon/basic.rbk) (the
 Basic Modern Solution), [`rubikon/singmaster.rbk`](rubikon/singmaster.rbk)
-(David Singmaster's 1981 solution, a sketch), and
+(David Singmaster's 1981 solution, as the 2003 simulator ran it), and
 [`rubikon/cfop.rbk`](rubikon/cfop.rbk) (a library of well-known
 sequences).
 
@@ -1050,9 +1050,9 @@ language yet:
   `face U`, side stickers, and a cell meaning "either f or r".
 - **Captions and pictures** in the file, for the page's method section
   (open question 8).
-- **Twist-agnostic cycles** (open question 11): `positions(cube)`, used
-  by Singmaster's Place D Corners, and how several cycles after `has`
-  combine.
+- **Twist-agnostic cycles** (open question 11): `positions(cube)`, which
+  would shorten Singmaster's Place D Corners (it tests each place,
+  `ufl is /ulb/r and …`), and how several cycles after `has` combine.
 - **`using` alternatives** with a depth limit (`(U|D){0,3}`, `U?`) (open
   question 5).
 - **Other puzzles, a standard library, a module's puzzle declaration,

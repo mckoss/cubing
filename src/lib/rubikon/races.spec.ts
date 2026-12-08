@@ -164,6 +164,7 @@ describe('the race log', () => {
 	it('has the built-in benchmarks, marked', () => {
 		expect(BUILT_IN_RACES.map((r) => r.name)).toEqual([
 			'basic',
+			'singmaster',
 			'cfop4look',
 			'cfopFull',
 			'roux',

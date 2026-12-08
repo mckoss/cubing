@@ -574,7 +574,8 @@ or the move list.
 10. _(Resolved: whole cube turns are virtual (they change the frame; the moves come out renamed); `show(x)` tags one turn as visible, inside any `Moves` value. See Whole cube turns.)_
 11. **Twist-agnostic cycles:** `/…/r` covers single places; Place D Corners
     needs "these corners cycle, ignoring twists". `positions(cube) has
-(ufl ulb ubr)`, or a flag on the cycle?
+(ufl ulb ubr)`, or a flag on the cycle? (For now `singmaster.rbk` tests
+    each place: `ufl is /ulb/r and ulb is /ubr/r and ubr is /ufl/r`.)
 12. _(Resolved: `uf is not /u_/` is allowed. Still open: a way to write "either f or r" in a cell, and which face a picture without `face U` would mean.)_
 13. _(Resolved: `y* U*` searches two generators, fewest turns first, the
     first generator varying slowest.)_
@@ -857,6 +858,28 @@ its files; those from Roux (9 to 13) and from ZZ (14 to 18) follow.
     turn. The rule is in the spec (a name can't be `x`, `y`, or `z`, or
     made only of face letters); the message should say so.
 
+19. **A piece, through a turn of a slice.** Singmaster looks for an edge
+    in the middle layer by turning that layer: `using E* { case lf is
+/uf/ -> … }`. It never matches as written. A slice turn carries the
+    side centers round, colors are named by the centers, and so after
+    each `E` the pattern `/uf/` names a different piece. `singmaster.rbk`
+    takes the piece first, `let edge = cubie(location(/uf/))`, and tests
+    `lf is edge` (for which `location()` of a pattern is now built). That
+    is right, but nothing warns the writer of the first form: the search
+    finds nothing, or the wrong piece. A search over a slice could read
+    its patterns against the centers as they were when it began, or the
+    checker could flag a color pattern under `using M*`, `E*`, or `S*`.
+
+20. **A search in a set order.** `using y* U*` tries the fewest turns
+    first. The 2003 program looks from each side in turn, turning the top
+    at each, and in Place D Edges the two often find different ways in.
+    To make the same moves, `singmaster.rbk`
+    writes the outer search as a loop: `until goal max 4 { using U* { …
+otherwise -> do y } }`. A search inside a search would say it
+    directly, with "nothing found" inside passing to the outer search's
+    next candidate. (Open question 5's depth limits are a different
+    order again.)
+
 ## Problems with the current design
 
 - **P hides what it undoes** in the TypeScript tables today:
@@ -941,8 +964,8 @@ code:
 
 - [`rubikon/basic.rbk`](rubikon/basic.rbk) — the Basic Modern Solution,
   complete.
-- [`rubikon/singmaster.rbk`](rubikon/singmaster.rbk) — Singmaster, a
-  sketch.
+- [`rubikon/singmaster.rbk`](rubikon/singmaster.rbk) — Singmaster,
+  complete.
 - [`rubikon/cfop.rbk`](rubikon/cfop.rbk) — well-known sequences, for
   solutions to import; Basic imports `sexy` and `sune` from it.
 
@@ -958,19 +981,20 @@ Notes:
   (`urf is /_u_/`) instead of finding which corner is at the front right.
 - Basic's first-face case places could be derived from the sequences
   (`inverse(F2)(df)` is `uf`) and checked by the compiler.
-- `cube has (…)` in Singmaster reads the cube's permutation: `cube has
-(uf ur ub)` means the piece from uf is now at ur. The case then does a
-  sequence making the inverse cycle, `(uf ub ur)`, which the comments make
-  easy to check. (The TypeScript's corner paths read the other way, from
-  each place to its piece's home; the draft had copied them, so its corner
-  3-cycle cases were backwards. They are fixed.) Still open: how several
-  cycles combine.
-- Singmaster's Orient D Edges pictures are read from the current code; the
-  exact pictures need checking against the 2003 table.
-- **The language versions won't make the 2003 moves exactly:** shortest-
-  first searches and virtual whole cube turns change the recorded moves.
-  They'll get their own golden test; the 2003 reference test stays with
-  the TypeScript solvers.
+- Singmaster's cycles are written as a test of each place:
+  `ur is /uf/ and ub is /ur/ and uf is /ub/` means the piece from uf is
+  now at ur, and so on round. The case then does a sequence making the
+  inverse cycle, `(uf ub ur)`, which the comments make easy to check.
+  `cube has (uf ur ub)` would say the same in one clause (proposal 6);
+  still open is how several cycles combine. (The TypeScript's corner
+  paths read the other way, from each place to the piece it holds.)
+- **Both make the TypeScript solvers' moves,** as they turn the cube as
+  it's shown: `conformance.spec.ts` compares them stage by stage on 500
+  scrambles. Whole cube turns differ (in Rubikon they are virtual, so the
+  cube isn't seen to turn between pieces), and so does the count: the
+  TypeScript makes some turns of a layer one after another (`U2 U`,
+  `D D D`), which are one turn here (in the race, 130.6 turns on average
+  for the TypeScript Singmaster and 129.7 for `singmaster.rbk`).
 
 ## Implementation plan (when the design settles)
 

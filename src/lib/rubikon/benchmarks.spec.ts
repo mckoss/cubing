@@ -24,6 +24,7 @@ const ZZ = {
 };
 const RACERS: Racer[] = [
 	{ kind: 'rubikon', name: 'basic', source: rbk('basic'), modules: { cfop: rbk('cfop') } },
+	{ kind: 'rubikon', name: 'singmaster', source: rbk('singmaster'), modules: {} },
 	{ kind: 'rubikon', name: 'cfop4look', source: rbk('cfop4look'), modules: CFOP },
 	{ kind: 'rubikon', name: 'cfopFull', source: rbk('cfopFull'), modules: CFOP },
 	{ kind: 'rubikon', name: 'roux', source: rbk('roux'), modules: ROUX },
