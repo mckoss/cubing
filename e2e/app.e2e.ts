@@ -113,12 +113,13 @@ for (const [solver, stages] of SPEED_METHODS) {
 test("links to Wikipedia for the methods' history", async ({ page }) => {
 	await open(page);
 	for (const article of [
-		'Layer_by_Layer',
+		'Layer-by-layer_method',
 		'David_Singmaster',
 		'CFOP_method',
 		'Jessica_Fridrich',
+		'Roux_method',
 		'Gilles_Roux',
-		'Speedcubing'
+		'ZZ_method'
 	]) {
 		await expect(page.locator(`a[href="https://en.wikipedia.org/wiki/${article}"]`)).toHaveCount(1);
 	}

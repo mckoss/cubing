@@ -269,9 +269,9 @@
 	<h2>The Basic Modern Solution</h2>
 	<p>
 		This is the simple, basic modern solution, the
-		<a href="https://en.wikipedia.org/wiki/Layer_by_Layer">layer-by-layer method</a> most people
-		learn today. I didn't invent it; it's the one I learned and use to solve a cube by hand. With
-		normal manual dexterity, it solves a cube in about two minutes. Choose
+		<a href="https://en.wikipedia.org/wiki/Layer-by-layer_method">layer-by-layer method</a> most
+		people learn today. I didn't invent it; it's the one I learned and use to solve a cube by hand.
+		With normal manual dexterity, it solves a cube in about two minutes. Choose
 		<em>Basic Modern Solution</em> next to the Solve button to watch the simulator solve the cube this
 		way; it follows the same kind of rules as the 2003 Singmaster solver.
 	</p>
@@ -344,11 +344,11 @@
 		The Solve list also has the methods speedcubers use, written the same way:
 		<a href="https://en.wikipedia.org/wiki/CFOP_method">CFOP</a> (and the form of it beginners
 		learn, with a four-look last layer), which several cubers worked out in the early 1980s and
-		<a href="https://en.wikipedia.org/wiki/Jessica_Fridrich">Jessica Fridrich</a> made known; Roux,
-		invented by <a href="https://en.wikipedia.org/wiki/Gilles_Roux">Gilles Roux</a>; and ZZ,
-		proposed by Zbigniew Zborowski in 2006 (Wikipedia covers both under
-		<a href="https://en.wikipedia.org/wiki/Speedcubing">Speedcubing</a>). They take about half as
-		many turns.
+		<a href="https://en.wikipedia.org/wiki/Jessica_Fridrich">Jessica Fridrich</a> made known;
+		<a href="https://en.wikipedia.org/wiki/Roux_method">Roux</a>, invented by
+		<a href="https://en.wikipedia.org/wiki/Gilles_Roux">Gilles Roux</a>; and
+		<a href="https://en.wikipedia.org/wiki/ZZ_method">ZZ</a>, proposed by Zbigniew Zborowski in
+		2006. They take about half as many turns.
 		<a href="https://github.com/mckoss/cubing/blob/main/METHODS.md">METHODS.md</a> describes each one,
 		step by step.
 	</p>
