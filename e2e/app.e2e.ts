@@ -85,6 +85,43 @@ test('solve with the Basic Modern Solution', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
+// Each method's first stages, as the history names them.
+const SPEED_METHODS: [solver: string, stages: string[]][] = [
+	['CFOP (four-look last layer)', ['Cross: the four bottom edges']],
+	['CFOP', ['Cross: the four bottom edges']],
+	['Roux', ['The two blocks']],
+	['ZZ', ['EO: orient all twelve edges']]
+];
+
+for (const [solver, stages] of SPEED_METHODS) {
+	test(`solve with ${solver}`, async ({ page }) => {
+		const errors = await open(page, { instant: true });
+		await page.getByTestId('scramble').click();
+		await page.getByLabel('Solver').selectOption(solver);
+		await page.getByTestId('solve').click();
+		await expect(history(page).locator(`[data-block="${solver}"]`)).toBeVisible();
+		for (const stage of stages) {
+			await expect(history(page)).toContainText(stage);
+		}
+		await expect(page.getByTestId('solved')).toBeVisible({ timeout: SOLVE_TIMEOUT });
+		// Solved, and held as it began.
+		await expect(permutation(page)).toHaveText('Solved');
+		expect(errors).toEqual([]);
+	});
+}
+
+test('the Solve list has the six methods', async ({ page }) => {
+	await open(page);
+	await expect(page.getByLabel('Solver').locator('option')).toHaveText([
+		'Singmaster',
+		'Basic Modern Solution',
+		'CFOP (four-look last layer)',
+		'CFOP',
+		'Roux',
+		'ZZ'
+	]);
+});
+
 test("the method section's sequences can be tried", async ({ page }) => {
 	await open(page);
 	const method = page.getByTestId('method');

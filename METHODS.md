@@ -18,6 +18,9 @@ written here.
 | [`basic.rbk`](rubikon/basic.rbk)           | Basic Modern Solution        | 7                          | 126.9             |
 | [`singmaster.rbk`](rubikon/singmaster.rbk) | Singmaster's solution (1981) | 12                         | 129.7             |
 
+Each can be watched solving a cube: choose it beside Solve on the
+[simulator](https://mckoss.com/cubing/), or open it in the playground.
+
 The turns are from the built-in race: 500 random scrambles (seed 1), a
 half turn, a slice turn, and a wide turn each counting as one, and turns of
 the whole cube as none. **Read them as a comparison of these programs, not
